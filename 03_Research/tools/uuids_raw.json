@@ -1,0 +1,862 @@
+{
+  "00000000-0000-0100-6473-5f696c666973": [
+    {
+      "uuid": "00000000-0000-0100-6473-5f696c666973",
+      "file": "com\\crrepa\\ble\\sifli\\dfu\\constants\\SerialTrans.java",
+      "line": 13,
+      "code": "private static final String SERIAL_TRAM_CONFIGURE = \"00000000-0000-0100-6473-5f696c666973\";"
+    },
+    {
+      "uuid": "00000000-0000-0100-6473-5f696c666973",
+      "file": "com\\sifli\\serialtransport\\serialTransService.java",
+      "line": 63,
+      "code": "private static final String SERIAL_TRAM_CONFIGURE = \"00000000-0000-0100-6473-5f696c666973\";"
+    }
+  ],
+  "00000000-0000-0200-6473-5f696c666973": [
+    {
+      "uuid": "00000000-0000-0200-6473-5f696c666973",
+      "file": "com\\crrepa\\ble\\sifli\\dfu\\constants\\SerialTrans.java",
+      "line": 14,
+      "code": "public static final String SERIAL_TRAM_DATA = \"00000000-0000-0200-6473-5f696c666973\";"
+    },
+    {
+      "uuid": "00000000-0000-0200-6473-5f696c666973",
+      "file": "com\\sifli\\serialtransport\\serialTransService.java",
+      "line": 64,
+      "code": "public static final String SERIAL_TRAM_DATA = \"00000000-0000-0200-6473-5f696c666973\";"
+    },
+    {
+      "uuid": "00000000-0000-0200-6473-5f696c666973",
+      "file": "com\\sifli\\serialtransport\\serialTransService.java",
+      "line": 123,
+      "code": "if (!bluetoothGattCharacteristic.getUuid().toString().equals(\"00000000-0000-0200-6473-5f696c666973\")) {"
+    },
+    {
+      "uuid": "00000000-0000-0200-6473-5f696c666973",
+      "file": "com\\sifli\\serialtransport\\serialTransService.java",
+      "line": 290,
+      "code": "Log.e(serialTransService.TAG, \"find uuid: \" + bluetoothGattCharacteristic.getUuid().toString() + \", expect: 00000000-0000-0200-6473-5f696c666973\");"
+    },
+    {
+      "uuid": "00000000-0000-0200-6473-5f696c666973",
+      "file": "com\\sifli\\serialtransport\\serialTransService.java",
+      "line": 291,
+      "code": "if (bluetoothGattCharacteristic.getUuid().toString().equals(\"00000000-0000-0200-6473-5f696c666973\")) {"
+    }
+  ],
+  "00000000-0000-0000-6473-5f696c666973": [
+    {
+      "uuid": "00000000-0000-0000-6473-5f696c666973",
+      "file": "com\\crrepa\\ble\\sifli\\dfu\\constants\\SerialTrans.java",
+      "line": 15,
+      "code": "private static final String SERIAL_TRAM_SERVICE = \"00000000-0000-0000-6473-5f696c666973\";"
+    },
+    {
+      "uuid": "00000000-0000-0000-6473-5f696c666973",
+      "file": "com\\sifli\\serialtransport\\serialTransService.java",
+      "line": 65,
+      "code": "private static final String SERIAL_TRAM_SERVICE = \"00000000-0000-0000-6473-5f696c666973\";"
+    }
+  ],
+  "00002902-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "00002902-0000-1000-8000-00805f9b34fb",
+      "file": "com\\crrepa\\ble\\sifli\\dfu\\constants\\SerialTrans.java",
+      "line": 17,
+      "code": "public static final String UUID_CCC = \"00002902-0000-1000-8000-00805f9b34fb\";"
+    },
+    {
+      "uuid": "00002902-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\b\\c.java",
+      "line": 34,
+      "code": "public static final String CLIENT_CHARACTERISTIC_CONFIG = \"00002902-0000-1000-8000-00805f9b34fb\";"
+    },
+    {
+      "uuid": "00002902-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\b\\c.java",
+      "line": 69,
+      "code": "public static final UUID CLIENT_CHARACTERISTIC_CONFIG_DESCRIPTOR_UUID = UUID.fromString(\"00002902-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "00002902-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\m\\o.java",
+      "line": 10,
+      "code": "public static final UUID f61908a = UUID.fromString(\"00002902-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "00002902-0000-1000-8000-00805f9b34fb",
+      "file": "com\\sifli\\serialtransport\\serialTransService.java",
+      "line": 80,
+      "code": "public static final String UUID_CCC = \"00002902-0000-1000-8000-00805f9b34fb\";"
+    },
+    {
+      "uuid": "00002902-0000-1000-8000-00805f9b34fb",
+      "file": "com\\sifli\\serialtransport\\serialTransService.java",
+      "line": 782,
+      "code": "BluetoothGattDescriptor descriptor = bluetoothGattCharacteristic.getDescriptor(UUID.fromString(\"00002902-0000-1000-8000-00805f9b34fb\"));"
+    },
+    {
+      "uuid": "00002902-0000-1000-8000-00805f9b34fb",
+      "file": "com\\sifli\\serialtransport\\serialTransService.java",
+      "line": 810,
+      "code": "BluetoothGattDescriptor descriptor = bluetoothGattCharacteristic.getDescriptor(UUID.fromString(\"00002902-0000-1000-8000-00805f9b34fb\"));"
+    },
+    {
+      "uuid": "00002902-0000-1000-8000-00805f9b34fb",
+      "file": "G4\\a.java",
+      "line": 502,
+      "code": "public static final UUID f4560u = UUID.fromString(\"00002902-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "0000110b-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000110b-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 51,
+      "code": "ParcelUuid parcelUuidFromString = ParcelUuid.fromString(\"0000110B-0000-1000-8000-00805F9B34FB\");"
+    }
+  ],
+  "0000110a-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000110a-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 53,
+      "code": "ParcelUuid parcelUuidFromString2 = ParcelUuid.fromString(\"0000110A-0000-1000-8000-00805F9B34FB\");"
+    }
+  ],
+  "0000110d-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000110d-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 55,
+      "code": "ParcelUuid parcelUuidFromString3 = ParcelUuid.fromString(\"0000110D-0000-1000-8000-00805F9B34FB\");"
+    }
+  ],
+  "00001108-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "00001108-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 57,
+      "code": "ParcelUuid parcelUuidFromString4 = ParcelUuid.fromString(\"00001108-0000-1000-8000-00805F9B34FB\");"
+    }
+  ],
+  "00001112-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "00001112-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 59,
+      "code": "HSP_AG = ParcelUuid.fromString(\"00001112-0000-1000-8000-00805F9B34FB\");"
+    }
+  ],
+  "0000111e-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000111e-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 60,
+      "code": "ParcelUuid parcelUuidFromString5 = ParcelUuid.fromString(\"0000111E-0000-1000-8000-00805F9B34FB\");"
+    }
+  ],
+  "0000111f-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000111f-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 62,
+      "code": "HANDSFREE_AG = ParcelUuid.fromString(\"0000111F-0000-1000-8000-00805F9B34FB\");"
+    }
+  ],
+  "0000110e-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000110e-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 63,
+      "code": "ParcelUuid parcelUuidFromString6 = ParcelUuid.fromString(\"0000110E-0000-1000-8000-00805F9B34FB\");"
+    }
+  ],
+  "0000110c-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000110c-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 65,
+      "code": "ParcelUuid parcelUuidFromString7 = ParcelUuid.fromString(\"0000110C-0000-1000-8000-00805F9B34FB\");"
+    }
+  ],
+  "00001105-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "00001105-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 67,
+      "code": "ParcelUuid parcelUuidFromString8 = ParcelUuid.fromString(\"00001105-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "00001124-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "00001124-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 69,
+      "code": "ParcelUuid parcelUuidFromString9 = ParcelUuid.fromString(\"00001124-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "00001812-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "00001812-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 71,
+      "code": "HOGP = ParcelUuid.fromString(\"00001812-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "00001115-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "00001115-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 72,
+      "code": "ParcelUuid parcelUuidFromString10 = ParcelUuid.fromString(\"00001115-0000-1000-8000-00805F9B34FB\");"
+    }
+  ],
+  "00001116-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "00001116-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 74,
+      "code": "ParcelUuid parcelUuidFromString11 = ParcelUuid.fromString(\"00001116-0000-1000-8000-00805F9B34FB\");"
+    }
+  ],
+  "0000000f-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000000f-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 76,
+      "code": "BNEP = ParcelUuid.fromString(\"0000000f-0000-1000-8000-00805F9B34FB\");"
+    }
+  ],
+  "0000112e-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000112e-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 77,
+      "code": "PBAP_PCE = ParcelUuid.fromString(\"0000112e-0000-1000-8000-00805F9B34FB\");"
+    }
+  ],
+  "0000112f-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000112f-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 78,
+      "code": "PBAP_PSE = ParcelUuid.fromString(\"0000112f-0000-1000-8000-00805F9B34FB\");"
+    }
+  ],
+  "00001134-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "00001134-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 79,
+      "code": "ParcelUuid parcelUuidFromString12 = ParcelUuid.fromString(\"00001134-0000-1000-8000-00805F9B34FB\");"
+    }
+  ],
+  "00001133-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "00001133-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 81,
+      "code": "ParcelUuid parcelUuidFromString13 = ParcelUuid.fromString(\"00001133-0000-1000-8000-00805F9B34FB\");"
+    }
+  ],
+  "00001132-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "00001132-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 83,
+      "code": "ParcelUuid parcelUuidFromString14 = ParcelUuid.fromString(\"00001132-0000-1000-8000-00805F9B34FB\");"
+    }
+  ],
+  "00000000-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "00000000-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\compat\\BluetoothUuidCompat.java",
+      "line": 85,
+      "code": "BASE_UUID = ParcelUuid.fromString(\"00000000-0000-1000-8000-00805F9B34FB\");"
+    }
+  ],
+  "00001101-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "00001101-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\connection\\legacy\\SppConnParameters.java",
+      "line": 24,
+      "code": "public static final UUID WELL_KNOWN_SPP_UUID = UUID.fromString(\"00001101-0000-1000-8000-00805F9B34FB\");"
+    },
+    {
+      "uuid": "00001101-0000-1000-8000-00805f9b34fb",
+      "file": "p082e5\\a.java",
+      "line": 21,
+      "code": "public static final UUID f76916h = UUID.fromString(\"00001101-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "6a24eeab-4b65-4693-986b-3c26c352264f": [
+    {
+      "uuid": "6a24eeab-4b65-4693-986b-3c26c352264f",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\connection\\legacy\\SppConnParameters.java",
+      "line": 25,
+      "code": "public static final UUID VENDOR_SPP_UUID = UUID.fromString(\"6A24EEAB-4B65-4693-986B-3C26C352264F\");"
+    },
+    {
+      "uuid": "6a24eeab-4b65-4693-986b-3c26c352264f",
+      "file": "com\\realsil\\sdk\\core\\d\\f.java",
+      "line": 38,
+      "code": "public static final ParcelUuid f61406s = ParcelUuid.fromString(\"6A24EEAB-4B65-4693-986B-3C26C352264F\");"
+    }
+  ],
+  "ffffffff-ffff-ffff-ffff-ffffffffffff": [
+    {
+      "uuid": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\scanner\\ExtendedBluetoothDevice.java",
+      "line": 52,
+      "code": "ParcelUuid.fromString(\"FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF\");"
+    }
+  ],
+  "0000fff6-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000fff6-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\core\\bluetooth\\scanner\\ExtendedBluetoothDevice.java",
+      "line": 53,
+      "code": "f61331c = ParcelUuid.fromString(\"0000fff6-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "0000d0ff-3c17-d293-8e48-14fe2e4da212": [
+    {
+      "uuid": "0000d0ff-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\gatt\\GattConfig.java",
+      "line": 69,
+      "code": "public String f61523d = \"0000d0ff-3c17-d293-8e48-14fe2e4da212\";"
+    },
+    {
+      "uuid": "0000d0ff-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\gatt\\GattConfig.java",
+      "line": 228,
+      "code": "this.f61514d = \"0000d0ff-3c17-d293-8e48-14fe2e4da212\";"
+    },
+    {
+      "uuid": "0000d0ff-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\m\\o.java",
+      "line": 16,
+      "code": "public static final UUID f61910c = UUID.fromString(\"0000d0ff-3c17-d293-8e48-14fe2e4da212\");"
+    },
+    {
+      "uuid": "0000d0ff-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\utils\\ConnectParams.java",
+      "line": 89,
+      "code": "public UUID f62249f = UUID.fromString(\"0000d0ff-3c17-d293-8e48-14fe2e4da212\");"
+    },
+    {
+      "uuid": "0000d0ff-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\utils\\ConnectParams.java",
+      "line": 259,
+      "code": "this.f62236f = UUID.fromString(\"0000d0ff-3c17-d293-8e48-14fe2e4da212\");"
+    }
+  ],
+  "00006287-3c17-d293-8e48-14fe2e4da212": [
+    {
+      "uuid": "00006287-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\gatt\\GattConfig.java",
+      "line": 72,
+      "code": "public String f61524e = \"00006287-3c17-d293-8e48-14fe2e4da212\";"
+    },
+    {
+      "uuid": "00006287-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\gatt\\GattConfig.java",
+      "line": 229,
+      "code": "this.f61515e = \"00006287-3c17-d293-8e48-14fe2e4da212\";"
+    },
+    {
+      "uuid": "00006287-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\m\\o.java",
+      "line": 22,
+      "code": "public static final UUID f61912e = UUID.fromString(\"00006287-3c17-d293-8e48-14fe2e4da212\");"
+    },
+    {
+      "uuid": "00006287-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\r\\g.java",
+      "line": 10,
+      "code": "public static final UUID f62131a = UUID.fromString(\"00006287-3c17-d293-8e48-14fe2e4da212\");"
+    },
+    {
+      "uuid": "00006287-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\utils\\ConnectParams.java",
+      "line": 92,
+      "code": "public UUID f62250g = UUID.fromString(\"00006287-3c17-d293-8e48-14fe2e4da212\");"
+    },
+    {
+      "uuid": "00006287-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\utils\\ConnectParams.java",
+      "line": 260,
+      "code": "UUID.fromString(\"00006287-3c17-d293-8e48-14fe2e4da212\");"
+    }
+  ],
+  "00006387-3c17-d293-8e48-14fe2e4da212": [
+    {
+      "uuid": "00006387-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\gatt\\GattConfig.java",
+      "line": 75,
+      "code": "public String f61525f = \"00006387-3c17-d293-8e48-14fe2e4da212\";"
+    },
+    {
+      "uuid": "00006387-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\gatt\\GattConfig.java",
+      "line": 230,
+      "code": "this.f61516f = \"00006387-3c17-d293-8e48-14fe2e4da212\";"
+    },
+    {
+      "uuid": "00006387-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\m\\o.java",
+      "line": 25,
+      "code": "public static final UUID f61913f = UUID.fromString(\"00006387-3c17-d293-8e48-14fe2e4da212\");"
+    },
+    {
+      "uuid": "00006387-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\r\\g.java",
+      "line": 13,
+      "code": "public static final UUID f62132b = UUID.fromString(\"00006387-3c17-d293-8e48-14fe2e4da212\");"
+    }
+  ],
+  "00006487-3c17-d293-8e48-14fe2e4da212": [
+    {
+      "uuid": "00006487-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\gatt\\GattConfig.java",
+      "line": 78,
+      "code": "public String f61526g = \"00006487-3c17-d293-8e48-14fe2e4da212\";"
+    },
+    {
+      "uuid": "00006487-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\gatt\\GattConfig.java",
+      "line": 231,
+      "code": "this.f61517g = \"00006487-3c17-d293-8e48-14fe2e4da212\";"
+    },
+    {
+      "uuid": "00006487-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\m\\o.java",
+      "line": 28,
+      "code": "public static final UUID f61914g = UUID.fromString(\"00006487-3c17-d293-8e48-14fe2e4da212\");"
+    },
+    {
+      "uuid": "00006487-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\r\\g.java",
+      "line": 16,
+      "code": "public static final UUID f62133c = UUID.fromString(\"00006487-3c17-d293-8e48-14fe2e4da212\");"
+    }
+  ],
+  "0000180f-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000180f-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\m\\b.java",
+      "line": 10,
+      "code": "public static final UUID f61824a = UUID.fromString(\"0000180F-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "00002a19-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "00002a19-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\m\\b.java",
+      "line": 13,
+      "code": "public static final UUID f61825b = UUID.fromString(\"00002A19-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "0000180a-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\m\\g.java",
+      "line": 10,
+      "code": "public static final UUID f61866a = UUID.fromString(\"0000180a-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "00002a29-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "00002a29-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\m\\g.java",
+      "line": 13,
+      "code": "public static final UUID f61867b = UUID.fromString(\"00002a29-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "00002a29-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\m\\g.java",
+      "line": 16,
+      "code": "public static final UUID f61868c = UUID.fromString(\"00002a29-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "00002a23-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "00002a23-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\m\\g.java",
+      "line": 19,
+      "code": "public static final UUID f61869d = UUID.fromString(\"00002a23-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "00002a50-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "00002a50-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\m\\g.java",
+      "line": 22,
+      "code": "public static final UUID f61870e = UUID.fromString(\"00002a50-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "0000ffd0-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000ffd0-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\m\\o.java",
+      "line": 13,
+      "code": "public static final UUID f61909b = UUID.fromString(\"0000ffd0-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "0000fff3-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000fff3-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\m\\o.java",
+      "line": 19,
+      "code": "public static final UUID f61911d = UUID.fromString(\"0000fff3-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "0000ffd1-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000ffd1-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\n\\h.java",
+      "line": 10,
+      "code": "public static final UUID f62078a = UUID.fromString(\"0000ffd1-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000ffd1-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\o\\e.java",
+      "line": 10,
+      "code": "public static final UUID f62095a = UUID.fromString(\"0000ffd1-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000ffd1-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\p\\g.java",
+      "line": 10,
+      "code": "public static final UUID f62110a = UUID.fromString(\"0000ffd1-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000ffd1-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\q\\g.java",
+      "line": 10,
+      "code": "public static final UUID f62118a = UUID.fromString(\"0000ffd1-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000ffd1-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\r\\h.java",
+      "line": 10,
+      "code": "public static final UUID f62135a = UUID.fromString(\"0000ffd1-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000ffd1-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\s\\j.java",
+      "line": 10,
+      "code": "public static final UUID f62155a = UUID.fromString(\"0000ffd1-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "0000ffd2-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000ffd2-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\n\\h.java",
+      "line": 13,
+      "code": "public static final UUID f62079b = UUID.fromString(\"0000ffd2-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000ffd2-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\o\\e.java",
+      "line": 13,
+      "code": "public static final UUID f62096b = UUID.fromString(\"0000ffd2-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000ffd2-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\p\\g.java",
+      "line": 13,
+      "code": "public static final UUID f62111b = UUID.fromString(\"0000ffd2-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000ffd2-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\q\\g.java",
+      "line": 13,
+      "code": "public static final UUID f62119b = UUID.fromString(\"0000ffd2-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000ffd2-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\r\\h.java",
+      "line": 13,
+      "code": "public static final UUID f62136b = UUID.fromString(\"0000ffd2-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000ffd2-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\s\\j.java",
+      "line": 13,
+      "code": "public static final UUID f62156b = UUID.fromString(\"0000ffd2-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "0000ffd3-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000ffd3-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\n\\h.java",
+      "line": 16,
+      "code": "public static final UUID f62080c = UUID.fromString(\"0000ffd3-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000ffd3-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\o\\e.java",
+      "line": 16,
+      "code": "public static final UUID f62097c = UUID.fromString(\"0000ffd3-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000ffd3-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\r\\h.java",
+      "line": 16,
+      "code": "public static final UUID f62137c = UUID.fromString(\"0000ffd3-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "0000ffd4-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000ffd4-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\n\\h.java",
+      "line": 19,
+      "code": "public static final UUID f62081d = UUID.fromString(\"0000ffd4-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000ffd4-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\o\\e.java",
+      "line": 19,
+      "code": "public static final UUID f62098d = UUID.fromString(\"0000ffd4-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000ffd4-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\r\\h.java",
+      "line": 19,
+      "code": "public static final UUID f62138d = UUID.fromString(\"0000ffd4-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "0000ffd5-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000ffd5-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\n\\h.java",
+      "line": 22,
+      "code": "public static final UUID f62082e = UUID.fromString(\"0000ffd5-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000ffd5-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\o\\e.java",
+      "line": 22,
+      "code": "public static final UUID f62099e = UUID.fromString(\"0000ffd5-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000ffd5-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\r\\h.java",
+      "line": 22,
+      "code": "public static final UUID f62139e = UUID.fromString(\"0000ffd5-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "0000ffd8-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000ffd8-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\n\\h.java",
+      "line": 25,
+      "code": "public static final UUID f62083f = UUID.fromString(\"0000ffd8-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000ffd8-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\o\\e.java",
+      "line": 25,
+      "code": "public static final UUID f62100f = UUID.fromString(\"0000ffd8-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000ffd8-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\r\\h.java",
+      "line": 25,
+      "code": "public static final UUID f62140f = UUID.fromString(\"0000ffd8-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "0000fff1-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\n\\h.java",
+      "line": 28,
+      "code": "public static final UUID f62084g = UUID.fromString(\"0000fff1-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\o\\e.java",
+      "line": 28,
+      "code": "public static final UUID f62101g = UUID.fromString(\"0000fff1-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\p\\g.java",
+      "line": 16,
+      "code": "public static final UUID f62112c = UUID.fromString(\"0000fff1-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\q\\g.java",
+      "line": 16,
+      "code": "public static final UUID f62120c = UUID.fromString(\"0000fff1-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\r\\h.java",
+      "line": 28,
+      "code": "public static final UUID f62141g = UUID.fromString(\"0000fff1-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\s\\j.java",
+      "line": 16,
+      "code": "public static final UUID f62157c = UUID.fromString(\"0000fff1-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "0000fff2-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\n\\h.java",
+      "line": 31,
+      "code": "public static final UUID f62085h = UUID.fromString(\"0000fff2-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\o\\e.java",
+      "line": 31,
+      "code": "public static final UUID f62102h = UUID.fromString(\"0000fff2-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\p\\g.java",
+      "line": 19,
+      "code": "public static final UUID f62113d = UUID.fromString(\"0000fff2-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\r\\h.java",
+      "line": 31,
+      "code": "public static final UUID f62142h = UUID.fromString(\"0000fff2-0000-1000-8000-00805f9b34fb\");"
+    },
+    {
+      "uuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+      "file": "com\\realsil\\sdk\\dfu\\s\\j.java",
+      "line": 19,
+      "code": "public static final UUID f62158d = UUID.fromString(\"0000fff2-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "00006587-3c17-d293-8e48-14fe2e4da212": [
+    {
+      "uuid": "00006587-3c17-d293-8e48-14fe2e4da212",
+      "file": "com\\realsil\\sdk\\dfu\\r\\g.java",
+      "line": 19,
+      "code": "public static final UUID f62134d = UUID.fromString(\"00006587-3c17-d293-8e48-14fe2e4da212\");"
+    }
+  ],
+  "9ad33dec-ada7-4960-8666-f57e9851ac72": [
+    {
+      "uuid": "9ad33dec-ada7-4960-8666-f57e9851ac72",
+      "file": "com\\moyoung\\dafit\\module\\common\\utils\\C9322p.java",
+      "line": 15,
+      "code": "private static final String[] INVALID_DEVICE_IDS = {\"9AD33DEC-ADA7-4960-8666-F57E9851AC72\", \"90BC9EE3-245F-4AFB-A589-084611ABFEE6\", \"B0D46469-9B33-4A84-986D-20F0416C7C50\", \"74D1EC78-6351-421A-8A63-F2F"
+    }
+  ],
+  "90bc9ee3-245f-4afb-a589-084611abfee6": [
+    {
+      "uuid": "90bc9ee3-245f-4afb-a589-084611abfee6",
+      "file": "com\\moyoung\\dafit\\module\\common\\utils\\C9322p.java",
+      "line": 15,
+      "code": "private static final String[] INVALID_DEVICE_IDS = {\"9AD33DEC-ADA7-4960-8666-F57E9851AC72\", \"90BC9EE3-245F-4AFB-A589-084611ABFEE6\", \"B0D46469-9B33-4A84-986D-20F0416C7C50\", \"74D1EC78-6351-421A-8A63-F2F"
+    }
+  ],
+  "b0d46469-9b33-4a84-986d-20f0416c7c50": [
+    {
+      "uuid": "b0d46469-9b33-4a84-986d-20f0416c7c50",
+      "file": "com\\moyoung\\dafit\\module\\common\\utils\\C9322p.java",
+      "line": 15,
+      "code": "private static final String[] INVALID_DEVICE_IDS = {\"9AD33DEC-ADA7-4960-8666-F57E9851AC72\", \"90BC9EE3-245F-4AFB-A589-084611ABFEE6\", \"B0D46469-9B33-4A84-986D-20F0416C7C50\", \"74D1EC78-6351-421A-8A63-F2F"
+    }
+  ],
+  "74d1ec78-6351-421a-8a63-f2f7320d2e4e": [
+    {
+      "uuid": "74d1ec78-6351-421a-8a63-f2f7320d2e4e",
+      "file": "com\\moyoung\\dafit\\module\\common\\utils\\C9322p.java",
+      "line": 15,
+      "code": "private static final String[] INVALID_DEVICE_IDS = {\"9AD33DEC-ADA7-4960-8666-F57E9851AC72\", \"90BC9EE3-245F-4AFB-A589-084611ABFEE6\", \"B0D46469-9B33-4A84-986D-20F0416C7C50\", \"74D1EC78-6351-421A-8A63-F2F"
+    }
+  ],
+  "0000ff01-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000ff01-0000-1000-8000-00805f9b34fb",
+      "file": "G4\\a.java",
+      "line": 505,
+      "code": "public static final UUID f4566w = UUID.fromString(\"0000ff01-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "0000ff02-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000ff02-0000-1000-8000-00805f9b34fb",
+      "file": "G4\\a.java",
+      "line": 508,
+      "code": "public static final UUID f4569x = UUID.fromString(\"0000ff02-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "6e40ff02-b5a3-f393-e0a9-e50e24dcca9e": [
+    {
+      "uuid": "6e40ff02-b5a3-f393-e0a9-e50e24dcca9e",
+      "file": "G4\\a.java",
+      "line": 511,
+      "code": "public static final UUID f4572y = UUID.fromString(\"6e40ff02-b5a3-f393-e0a9-e50e24dcca9e\");"
+    }
+  ],
+  "6e40ff03-b5a3-f393-e0a9-e50e24dcca9e": [
+    {
+      "uuid": "6e40ff03-b5a3-f393-e0a9-e50e24dcca9e",
+      "file": "G4\\a.java",
+      "line": 514,
+      "code": "public static final UUID f4575z = UUID.fromString(\"6e40ff03-b5a3-f393-e0a9-e50e24dcca9e\");"
+    }
+  ],
+  "0000ff03-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000ff03-0000-1000-8000-00805f9b34fb",
+      "file": "G4\\a.java",
+      "line": 517,
+      "code": "public static final UUID f4405A = UUID.fromString(\"0000ff03-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "0000ff04-0000-1000-8000-00805f9b34fb": [
+    {
+      "uuid": "0000ff04-0000-1000-8000-00805f9b34fb",
+      "file": "G4\\a.java",
+      "line": 520,
+      "code": "public static final UUID f4408B = UUID.fromString(\"0000ff04-0000-1000-8000-00805f9b34fb\");"
+    }
+  ],
+  "a6ed0402-d344-460a-8075-b9e8ec90d71b": [
+    {
+      "uuid": "a6ed0402-d344-460a-8075-b9e8ec90d71b",
+      "file": "G4\\a.java",
+      "line": 523,
+      "code": "public static final UUID f4411C = UUID.fromString(\"a6ed0402-d344-460a-8075-b9e8ec90d71b\");"
+    }
+  ],
+  "a6ed0403-d344-460a-8075-b9e8ec90d71b": [
+    {
+      "uuid": "a6ed0403-d344-460a-8075-b9e8ec90d71b",
+      "file": "G4\\a.java",
+      "line": 526,
+      "code": "public static final UUID f4414D = UUID.fromString(\"a6ed0403-d344-460a-8075-b9e8ec90d71b\");"
+    }
+  ],
+  "20799a27-fa80-4b36-b2db-0f8141f24180": [
+    {
+      "uuid": "20799a27-fa80-4b36-b2db-0f8141f24180",
+      "file": "io\\appmetrica\\analytics\\internal\\CounterConfiguration.java",
+      "line": 39,
+      "code": "if (\"20799a27-fa80-4b36-b2db-0f8141f24180\".equals(str)) {"
+    }
+  ],
+  "fe010000-1234-5678-abcd-00805f9b34fb": [
+    {
+      "uuid": "fe010000-1234-5678-abcd-00805f9b34fb",
+      "file": "p082e5\\a.java",
+      "line": 18,
+      "code": "public static final UUID f76915g = UUID.fromString(\"FE010000-1234-5678-ABCD-00805F9B34FB\");"
+    }
+  ]
+}
