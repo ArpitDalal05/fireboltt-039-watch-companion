@@ -88,7 +88,7 @@ fun DeviceScreen(
     onSetAlarm: (id: Int, enabled: Boolean, hour: Int, minute: Int) -> Unit,
     onOpenCameraShutter: () -> Unit,
     onSyncAllContacts: (List<Pair<String, String>>) -> Unit,
-    onSelectWatchFace: (index: Int, label: String) -> Unit,
+    onSelectWatchFace: (index: Int, label: String, timePosition: Int) -> Unit,
     onOpenNotifications: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -107,6 +107,16 @@ fun DeviceScreen(
     var alarmHour by remember { mutableIntStateOf(7) }
     var alarmMinute by remember { mutableIntStateOf(30) }
     var alarmEnabled by remember { mutableStateOf(true) }
+    var timePosition by remember { mutableIntStateOf(0) } // 0=Top, 1=Bottom
+    var liveTimeNow by remember { mutableStateOf(Date()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            liveTimeNow = Date()
+            kotlinx.coroutines.delay(1000L)
+        }
+    }
+    val liveClockText = SimpleDateFormat("HH:mm", Locale.US).format(liveTimeNow)
+    val liveDateText = SimpleDateFormat("EEE d", Locale.US).format(liveTimeNow).uppercase()
     var phoneContacts by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
     var hasContactsPerm by remember {
         mutableStateOf(
@@ -353,10 +363,7 @@ fun DeviceScreen(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                         watchFaces.take(3).forEachIndexed { idx, (label, resId) ->
-                            Image(
-                                painter = painterResource(id = resId),
-                                contentDescription = label,
-                                contentScale = ContentScale.Crop,
+                            Box(
                                 modifier = Modifier
                                     .size(if (idx == selectedWatchFace) 38.dp else 30.dp)
                                     .clip(RoundedCornerShape(8.dp))
@@ -364,7 +371,24 @@ fun DeviceScreen(
                                         if (idx == selectedWatchFace) Modifier.border(2.dp, AppTokens.Primary, RoundedCornerShape(8.dp))
                                         else Modifier
                                     )
-                            )
+                            ) {
+                                Image(
+                                    painter = painterResource(id = resId),
+                                    contentDescription = label,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                                Text(
+                                    liveClockText,
+                                    fontSize = 8.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = androidx.compose.ui.graphics.Color.White,
+                                    modifier = Modifier
+                                        .align(if (timePosition == 0) Alignment.TopCenter else Alignment.BottomCenter)
+                                        .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f))
+                                        .padding(horizontal = 3.dp, vertical = 1.dp)
+                                )
+                            }
                         }
                         Spacer(Modifier.width(4.dp))
                         Text(">", fontSize = 18.sp, color = AppTokens.TextSecondary)
@@ -473,6 +497,27 @@ fun DeviceScreen(
                 title = { Text("Cute Watch Faces (${watchFaces.size})", fontWeight = FontWeight.Bold, color = AppTokens.TextPrimary) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Clock:", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = AppTokens.TextSecondary)
+                            SecondaryBoneButton(
+                                text = "Top",
+                                containerColor = if (timePosition == 0) AppTokens.Primary else AppTokens.TintPink,
+                                textColor = if (timePosition == 0) androidx.compose.ui.graphics.Color.White else AppTokens.Secondary,
+                                onClick = { timePosition = 0 },
+                                modifier = Modifier.weight(1f)
+                            )
+                            SecondaryBoneButton(
+                                text = "Bottom",
+                                containerColor = if (timePosition == 1) AppTokens.Primary else AppTokens.TintPink,
+                                textColor = if (timePosition == 1) androidx.compose.ui.graphics.Color.White else AppTokens.Secondary,
+                                onClick = { timePosition = 1 },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                         watchFaces.chunked(3).forEachIndexed { rowIdx, rowItems ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -486,16 +531,13 @@ fun DeviceScreen(
                                             .weight(1f)
                                             .clip(RoundedCornerShape(12.dp))
                                             .clickable {
-                                                onSelectWatchFace(idx, label)
+                                                onSelectWatchFace(idx, label, timePosition)
                                                 modal = DeviceModal.NONE
                                             }
                                             .padding(2.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
-                                        Image(
-                                            painter = painterResource(id = resId),
-                                            contentDescription = label,
-                                            contentScale = ContentScale.Crop,
+                                        Box(
                                             modifier = Modifier
                                                 .size(72.dp)
                                                 .clip(RoundedCornerShape(14.dp))
@@ -503,7 +545,25 @@ fun DeviceScreen(
                                                     if (isSelected) Modifier.border(2.5.dp, AppTokens.Primary, RoundedCornerShape(14.dp))
                                                     else Modifier.border(1.dp, AppTokens.BorderHairline, RoundedCornerShape(14.dp))
                                                 )
-                                        )
+                                        ) {
+                                            Image(
+                                                painter = painterResource(id = resId),
+                                                contentDescription = label,
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier.fillMaxSize()
+                                            )
+                                            Column(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .align(if (timePosition == 0) Alignment.TopCenter else Alignment.BottomCenter)
+                                                    .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f))
+                                                    .padding(vertical = 2.dp),
+                                                horizontalAlignment = Alignment.CenterHorizontally
+                                            ) {
+                                                Text(liveClockText, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color.White)
+                                                Text(liveDateText, fontSize = 7.sp, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f))
+                                            }
+                                        }
                                         Spacer(Modifier.height(4.dp))
                                         Text(
                                             label,

@@ -24,6 +24,7 @@ import com.independent.smartwatch.health.MeasurementSessionStatus
 import com.independent.smartwatch.protocol.CommandResult
 import com.independent.smartwatch.protocol.ControlledCommandEngine
 import com.independent.smartwatch.protocol.CrrepaGattUuids
+import com.independent.smartwatch.protocol.CrrepaTimeSyncEncoder
 import com.independent.smartwatch.protocol.HeartRateMeasurement
 import com.independent.smartwatch.protocol.ProtocolError
 import com.independent.smartwatch.protocol.StepMeasurement
@@ -107,6 +108,17 @@ class ConnectionRepository(
     var isCameraShutterOpen: Boolean = false
 
     init {
+        scope.launch {
+            gattManager.state.collect { st ->
+                if (st == ConnectionState.READY) {
+                    // Da Fit post-connect handshake: createBond + 0x31 Time Sync + 0xBB Timezone
+                    gattManager.ensureBondIfNeeded()
+                    sendCommand("TIME_SYNC", CrrepaTimeSyncEncoder.buildTimeSyncPayload())
+                    sendCommand("TIMEZONE_SYNC", CrrepaTimeSyncEncoder.buildTimezoneOffsetPayload())
+                    logger.info("ConnRepo", "Post-connect handshake (bond + 0x31 + 0xBB) sent")
+                }
+            }
+        }
         scope.launch {
             gattManager.events.collect { event ->
                 val addr = _selectedWatch.value?.address ?: return@collect

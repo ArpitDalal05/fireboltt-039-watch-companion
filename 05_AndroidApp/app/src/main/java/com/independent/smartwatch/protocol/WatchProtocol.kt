@@ -179,6 +179,37 @@ object CrrepaStepParser {
 }
 
 /**
+ * Exact Da Fit M4.C0.b() (0x31 Time Sync GMT+8 BE) and M4.C0.c() (0xBB Timezone Offset LE).
+ */
+object CrrepaTimeSyncEncoder {
+    fun buildTimeSyncPayload(nowMs: Long = System.currentTimeMillis()): ByteArray {
+        val fmt = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
+        val localStr = fmt.format(java.util.Date(nowMs))
+        fmt.timeZone = java.util.TimeZone.getTimeZone("GMT+8")
+        val gmt8Sec = (fmt.parse(localStr)?.time ?: nowMs) / 1000L
+        return byteArrayOf(
+            ((gmt8Sec shr 24) and 0xFF).toByte(),
+            ((gmt8Sec shr 16) and 0xFF).toByte(),
+            ((gmt8Sec shr 8) and 0xFF).toByte(),
+            (gmt8Sec and 0xFF).toByte(),
+            0x08
+        )
+    }
+
+    fun buildTimezoneOffsetPayload(nowMs: Long = System.currentTimeMillis()): ByteArray {
+        val offsetSec = java.util.TimeZone.getDefault().getOffset(nowMs) / 1000
+        return byteArrayOf(
+            0x07,
+            0x00,
+            (offsetSec and 0xFF).toByte(),
+            ((offsetSec shr 8) and 0xFF).toByte(),
+            ((offsetSec shr 16) and 0xFF).toByte(),
+            ((offsetSec shr 24) and 0xFF).toByte()
+        )
+    }
+}
+
+/**
  * Source-confirmed CRREPA Blood Pressure parser matching Y4.u (classes9.dex):
  * Expects 3 bytes: [status/tag, sbp, dbp].
  */

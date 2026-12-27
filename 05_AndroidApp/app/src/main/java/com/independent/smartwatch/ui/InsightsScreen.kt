@@ -76,9 +76,7 @@ fun InsightsScreen(
     val mascots = listOf(
         R.drawable.anime_mascot_3,
         R.drawable.anime_mascot_1,
-        R.drawable.anime_mascot_2,
-        R.drawable.watchface_avatar,
-        R.drawable.watchface_cyberme
+        R.drawable.anime_mascot_2
     )
     val mascotRes = mascots[mascotIdx % mascots.size]
 

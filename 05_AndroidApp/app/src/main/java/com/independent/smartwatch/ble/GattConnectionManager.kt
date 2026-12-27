@@ -432,6 +432,15 @@ class GattConnectionManager(
 
     val currentChunkSize: Int get() = writeQueue.chunkSize
 
+    @SuppressLint("MissingPermission")
+    fun ensureBondIfNeeded() {
+        val dev = activeGatt?.device ?: lastDevice ?: return
+        if (dev.bondState == BluetoothDevice.BOND_NONE) {
+            logger.ble("GattMgr", "Initiating createBond() for ${dev.address}")
+            runCatching { dev.createBond() }
+        }
+    }
+
     suspend fun writeCrrepaBytes(bytes: ByteArray): Boolean {
         val gatt = activeGatt ?: return false
         val ch = charsCache.fee2Write ?: return false

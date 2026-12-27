@@ -176,12 +176,12 @@ class SmartwatchViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun selectWatchFace(index: Int, label: String) {
+    fun selectWatchFace(index: Int, label: String, timePosition: Int = 0) {
         prefs.setSelectedWatchFace(index)
         viewModelScope.launch {
             // M4.C2689j.a(): pos(1), top(1), bottom(1), rgb565BE(2), md5(32)
             val layoutPayload = ByteArray(37).apply {
-                this[0] = 0
+                this[0] = timePosition.toByte()
                 this[1] = 1
                 this[2] = 2
                 this[3] = 0xFF.toByte()
@@ -192,7 +192,7 @@ class SmartwatchViewModel(application: Application) : AndroidViewModel(applicati
             repository.sendCommand("SET_WATCH_FACE_LAYOUT", layoutPayload)
             val res = repository.sendCommand("QUERY_WATCH_FACE_LAYOUT", null)
             _actionBanner.value = when (res) {
-                is CommandResult.Sent -> "Applied '$label' layout to FireBoltt 039"
+                is CommandResult.Sent -> "Applied '$label' layout (clock ${if (timePosition == 0) "Top" else "Bottom"}) to FireBoltt 039"
                 is CommandResult.Failed -> "Saved '$label' locally (${res.reason})"
                 is CommandResult.BlockedUnvalidated -> res.reason
             }

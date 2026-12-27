@@ -24,6 +24,7 @@ class ControlledCommandEngine(
     private val registry: Map<String, WatchCommandSpec> = listOf(
         WatchCommandSpec("QUERY_STEPS_TODAY", 0x32, "Query today's step summary (M4.C2678c0)", isHardwareValidated = true),
         WatchCommandSpec("TIME_SYNC", 0x31, "Synchronize watch time GMT+8 (M4.C0.b)", isHardwareValidated = true),
+        WatchCommandSpec("TIMEZONE_SYNC", 0xBB, "Synchronize timezone offset (M4.C0.c)", isHardwareValidated = true),
         WatchCommandSpec("QUERY_ALARMS", 0x21, "Query alarms (crrepa.i.a.queryAllAlarm)", isHardwareValidated = true),
         WatchCommandSpec("SET_ALARM", 0x11, "Set alarm (crrepa.i.a.sendAlarm / M4.x)", isHardwareValidated = true),
         WatchCommandSpec("SET_NEW_ALARM", 0xB9, "Set new alarm [0x05,0x00,...] (M4.x.a)", isHardwareValidated = true),
