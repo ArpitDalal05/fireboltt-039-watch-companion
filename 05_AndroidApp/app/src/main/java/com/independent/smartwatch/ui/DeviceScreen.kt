@@ -52,6 +52,8 @@ import com.independent.smartwatch.R
 import com.independent.smartwatch.ble.ConnectionState
 import com.independent.smartwatch.ble.DiscoveredWatch
 import com.independent.smartwatch.data.StandardDeviceInfo
+import com.independent.smartwatch.protocol.WatchFaceUploadStage
+import com.independent.smartwatch.protocol.WatchFaceUploadState
 import com.independent.smartwatch.ui.components.CircularIconButton
 import com.independent.smartwatch.ui.components.FireBolttWatchGraphic
 import com.independent.smartwatch.ui.components.PrimaryPinkButton
@@ -78,6 +80,7 @@ fun DeviceScreen(
     deviceInfo: StandardDeviceInfo,
     devices: List<DiscoveredWatch>,
     selectedWatchFace: Int,
+    watchFaceUploadState: WatchFaceUploadState = WatchFaceUploadState(),
     actionBanner: String?,
     onStartScan: () -> Unit,
     onStopScan: () -> Unit,
@@ -367,7 +370,12 @@ fun DeviceScreen(
                         Spacer(Modifier.width(AppTokens.Space12))
                         Column {
                             Text("Watch Faces", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = AppTokens.TextPrimary)
-                            Text(watchFaces.getOrNull(selectedWatchFace)?.first ?: "Choose cute dial", fontSize = 12.sp, color = AppTokens.TextSecondary)
+                            val subText = if (watchFaceUploadState.stage != WatchFaceUploadStage.IDLE) {
+                                watchFaceUploadState.message.ifBlank { watchFaces.getOrNull(selectedWatchFace)?.first ?: "Choose cute dial" }
+                            } else {
+                                watchFaces.getOrNull(selectedWatchFace)?.first ?: "Choose cute dial"
+                            }
+                            Text(subText, fontSize = 12.sp, color = AppTokens.TextSecondary, maxLines = 1)
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {

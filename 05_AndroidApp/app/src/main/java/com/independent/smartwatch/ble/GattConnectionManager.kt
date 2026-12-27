@@ -474,6 +474,21 @@ class GattConnectionManager(
         return writeQueue.writePacket(gatt, ch, bytes, writeType)
     }
 
+    /**
+     * Writes raw watch-face / media payload to FEE5 (Da Fit `f5.g.d(byte[])`),
+     * falling back to FEE2 if FEE5 is not present.
+     */
+    suspend fun writeCrrepaMediaBytes(bytes: ByteArray): Boolean {
+        val gatt = activeGatt ?: return false
+        val ch = charsCache.fee5Write ?: charsCache.fee2Write ?: return false
+        val writeType = if ((ch.properties and BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0) {
+            BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+        } else {
+            BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+        }
+        return writeQueue.writePacket(gatt, ch, bytes, writeType)
+    }
+
     private fun scheduleBoundedReconnect() {
         val dev = lastDevice ?: return
         if (userInitiatedDisconnect || reconnectAttempt >= 3) return

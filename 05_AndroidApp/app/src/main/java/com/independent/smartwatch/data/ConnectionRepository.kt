@@ -1,9 +1,11 @@
 package com.independent.smartwatch.data
 
 import android.bluetooth.BluetoothGattService
+import android.graphics.Bitmap
 import com.independent.smartwatch.ble.BatteryStatus
 import com.independent.smartwatch.ble.BleScanner
 import com.independent.smartwatch.ble.ConnectionState
+import com.independent.smartwatch.ble.CrrepaSppClient
 import com.independent.smartwatch.ble.DiscoveredWatch
 import com.independent.smartwatch.ble.GattConnectionManager
 import com.independent.smartwatch.ble.SubscriptionResult
@@ -25,9 +27,11 @@ import com.independent.smartwatch.protocol.CommandResult
 import com.independent.smartwatch.protocol.ControlledCommandEngine
 import com.independent.smartwatch.protocol.CrrepaGattUuids
 import com.independent.smartwatch.protocol.CrrepaTimeSyncEncoder
+import com.independent.smartwatch.protocol.CrrepaWatchFaceUploader
 import com.independent.smartwatch.protocol.HeartRateMeasurement
 import com.independent.smartwatch.protocol.ProtocolError
 import com.independent.smartwatch.protocol.StepMeasurement
+import com.independent.smartwatch.protocol.WatchFaceUploadState
 import com.independent.smartwatch.protocol.WatchProtocolEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -56,6 +60,12 @@ class ConnectionRepository(
     private val scope: CoroutineScope
 ) {
     val healthAggregator = HealthMeasurementAggregator(logger = logger, scope = scope)
+    private val sppClient = CrrepaSppClient(logger = logger)
+    private val watchFaceUploader = CrrepaWatchFaceUploader(logger = logger, sppClient = sppClient)
+    val watchFaceUploadState: StateFlow<WatchFaceUploadState> = watchFaceUploader.state
+
+    @Volatile
+    private var classicBtMac: String? = null
 
     val isScanning: StateFlow<Boolean> = scanner.isScanning
     val discoveredDevices: StateFlow<List<DiscoveredWatch>> = scanner.devices
@@ -155,6 +165,7 @@ class ConnectionRepository(
                         logger.rawPacket("ConnRepo", "CRREPA RX opcode=0x${event.opcode.toString(16)} len=${event.raw.size}")
                         if (event.opcode == 0xF1 && event.payload.size >= 6) {
                             val mac = event.payload.take(6).joinToString(":") { "%02X".format(it) }
+                            classicBtMac = mac
                             logger.ble("ConnRepo", "Watch Classic BT MAC = $mac")
                             runCatching {
                                 val adapter = gattManager.let {
@@ -168,6 +179,12 @@ class ConnectionRepository(
                                     gattManager.connectClassicHeadset(classicDev)
                                 }
                             }
+                        }
+                        if (event.opcode == 0x39) {
+                            watchFaceUploader.onWatchFaceLayoutResponse(event.payload)
+                        }
+                        if (event.opcode == 0x6E || event.opcode == 0xB7) {
+                            watchFaceUploader.onFileTransEvent(event.opcode, event.payload)
                         }
                         healthAggregator.onCrrepaFrame(event.opcode, event.payload, event.raw)
                         if (isCameraShutterOpen && event.opcode in setOf(0x66, 0x65, 0x53)) {
@@ -302,6 +319,18 @@ class ConnectionRepository(
             )
             dao.insertSyncRecord(SyncRecordEntity(deviceAddress = watch.address, status = "CONNECT_INITIATED", timestampMs = now))
         }
+    }
+
+    suspend fun uploadWatchFace(bitmap: Bitmap, timePosition: Int): Boolean {
+        return watchFaceUploader.uploadWatchFace(
+            sourceBitmap = bitmap,
+            timePosition = timePosition,
+            classicBtMac = classicBtMac,
+            bleMac = _selectedWatch.value?.address,
+            currentMtu = gattManager.currentChunkSize + 3,
+            sendBleCommand = { cmdId, payload -> sendCommand(cmdId, payload) },
+            writeMediaBytes = { bytes -> gattManager.writeCrrepaMediaBytes(bytes) }
+        )
     }
 
     fun startHealthSession(type: HealthMetricType) = healthAggregator.startSession(type)

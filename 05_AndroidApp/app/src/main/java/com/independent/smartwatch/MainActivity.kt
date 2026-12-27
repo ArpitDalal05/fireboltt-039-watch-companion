@@ -101,6 +101,7 @@ class MainActivity : ComponentActivity() {
                 val workoutLogs by vm.repository.workoutLogs.collectAsStateWithLifecycle(emptyList())
                 val healthStatuses by vm.repository.healthSessionStatuses.collectAsStateWithLifecycle()
                 val actionBanner by vm.actionBanner.collectAsStateWithLifecycle()
+                val watchFaceUploadState by vm.watchFaceUploadState.collectAsStateWithLifecycle()
 
                 val stepGoal by vm.prefs.stepGoal.collectAsStateWithLifecycle()
                 val distanceGoalKm by vm.prefs.distanceGoalKm.collectAsStateWithLifecycle()
@@ -212,6 +213,7 @@ class MainActivity : ComponentActivity() {
                                 deviceInfo = deviceInfo,
                                 devices = devices,
                                 selectedWatchFace = selectedWatchFace,
+                                watchFaceUploadState = watchFaceUploadState,
                                 actionBanner = actionBanner,
                                 onStartScan = vm::startScan,
                                 onStopScan = vm::stopScan,

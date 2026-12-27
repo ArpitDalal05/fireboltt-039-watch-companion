@@ -1,8 +1,10 @@
 package com.independent.smartwatch.ui
 
 import android.app.Application
+import android.graphics.BitmapFactory
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.independent.smartwatch.R
 import com.independent.smartwatch.ble.BleScanner
 import com.independent.smartwatch.ble.DiscoveredWatch
 import com.independent.smartwatch.ble.GattConnectionManager
@@ -13,6 +15,7 @@ import com.independent.smartwatch.data.db.AppDatabase
 import com.independent.smartwatch.diag.DiagnosticLogger
 import com.independent.smartwatch.health.HealthMetricType
 import com.independent.smartwatch.protocol.CommandResult
+import com.independent.smartwatch.protocol.WatchFaceUploadState
 import com.independent.smartwatch.protocol.ControlledCommandEngine
 import com.independent.smartwatch.protocol.CrrepaFrameProtocol
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +46,7 @@ class SmartwatchViewModel(application: Application) : AndroidViewModel(applicati
 
     private val _actionBanner = MutableStateFlow<String?>(null)
     val actionBanner: StateFlow<String?> = _actionBanner.asStateFlow()
+    val watchFaceUploadState: StateFlow<WatchFaceUploadState> = repository.watchFaceUploadState
 
     fun clearActionBanner() {
         _actionBanner.value = null
@@ -179,22 +183,25 @@ class SmartwatchViewModel(application: Application) : AndroidViewModel(applicati
     fun selectWatchFace(index: Int, label: String, timePosition: Int = 0) {
         prefs.setSelectedWatchFace(index)
         viewModelScope.launch {
-            // M4.C2689j.a(): pos(1), top(1), bottom(1), rgb565BE(2), md5(32)
-            val layoutPayload = ByteArray(37).apply {
-                this[0] = timePosition.toByte()
-                this[1] = 1
-                this[2] = 2
-                this[3] = 0xFF.toByte()
-                this[4] = 0xFF.toByte()
-                val md5 = ("0000000000000000000000000000000" + index).takeLast(32).toByteArray(StandardCharsets.US_ASCII)
-                md5.copyInto(this, destinationOffset = 5)
+            val resId = when (index) {
+                0 -> R.drawable.watchface_krishna
+                1 -> R.drawable.watchface_anime
+                2 -> R.drawable.watchface_avatar
+                3 -> R.drawable.watchface_ganesha
+                4 -> R.drawable.watchface_cyberme
+                else -> R.drawable.watchface_sakura
             }
-            repository.sendCommand("SET_WATCH_FACE_LAYOUT", layoutPayload)
-            val res = repository.sendCommand("QUERY_WATCH_FACE_LAYOUT", null)
-            _actionBanner.value = when (res) {
-                is CommandResult.Sent -> "Applied '$label' layout (clock ${if (timePosition == 0) "Top" else "Bottom"}) to FireBoltt 039"
-                is CommandResult.Failed -> "Saved '$label' locally (${res.reason})"
-                is CommandResult.BlockedUnvalidated -> res.reason
+            val bitmap = BitmapFactory.decodeResource(getApplication<Application>().resources, resId)
+            if (bitmap == null) {
+                _actionBanner.value = "Failed to decode '$label' watch face image"
+                return@launch
+            }
+            _actionBanner.value = "Uploading '$label' to FireBoltt 039..."
+            val uploaded = repository.uploadWatchFace(bitmap, timePosition)
+            _actionBanner.value = if (uploaded) {
+                "Uploaded & applied '$label' (clock ${if (timePosition == 0) "Top" else "Bottom"})!"
+            } else {
+                "Applied '$label' layout (bitmap transfer: ${watchFaceUploadState.value.message})"
             }
         }
     }

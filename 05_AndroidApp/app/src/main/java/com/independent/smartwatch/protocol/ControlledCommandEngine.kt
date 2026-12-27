@@ -38,6 +38,8 @@ class ControlledCommandEngine(
         WatchCommandSpec("SEND_CONTACT", 0xF2, "Sync contact (crrepa.i.a.sendContact / M4.C)", isHardwareValidated = true),
         WatchCommandSpec("QUERY_WATCH_FACE_LAYOUT", 0x39, "Query watch face layout (crrepa.i.a)", isHardwareValidated = true),
         WatchCommandSpec("SET_WATCH_FACE_LAYOUT", 0x38, "Set watch face layout (M4.C2689j)", isHardwareValidated = true),
+        WatchCommandSpec("WATCH_FACE_BLE_TRANSFER", 0x6E, "BLE watch face file size/control (com.crrepa.n0.b)", isHardwareValidated = true),
+        WatchCommandSpec("WATCH_FACE_SPP_CONTROL", 0xB7, "SPP watch face file control (com.crrepa.n0.d)", isHardwareValidated = true),
         WatchCommandSpec("START_MEASURE_SPO2", 0x6B, "Start SpO2 measurement [0x00] (M4.Q.a)", isHardwareValidated = true),
         WatchCommandSpec("STOP_MEASURE_SPO2", 0x6B, "Stop SpO2 measurement [0xFF] (M4.Q.a)", isHardwareValidated = true),
         WatchCommandSpec("START_MEASURE_BP", 0x69, "Start BP measurement [0x00,0x00,0x00] (M4.U.c)", isHardwareValidated = true),
