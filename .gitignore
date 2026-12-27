@@ -1,0 +1,22 @@
+# Original APKs, JADX dumps, and decompiled third-party sources (not tracked)
+01_APK/
+02_JADX/
+03_try/
+
+# Android Gradle & Build outputs
+05_AndroidApp/.gradle/
+05_AndroidApp/build/
+05_AndroidApp/app/build/
+05_AndroidApp/.idea/
+05_AndroidApp/local.properties
+*.apk
+*.ap_
+*.dex
+*.class
+*.iml
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
