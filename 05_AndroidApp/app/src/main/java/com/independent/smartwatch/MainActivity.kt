@@ -103,6 +103,11 @@ class MainActivity : ComponentActivity() {
                 val actionBanner by vm.actionBanner.collectAsStateWithLifecycle()
 
                 val stepGoal by vm.prefs.stepGoal.collectAsStateWithLifecycle()
+                val distanceGoalKm by vm.prefs.distanceGoalKm.collectAsStateWithLifecycle()
+                val caloriesGoalKcal by vm.prefs.caloriesGoalKcal.collectAsStateWithLifecycle()
+                val sleepGoalHours by vm.prefs.sleepGoalHours.collectAsStateWithLifecycle()
+                val workoutsGoalWeek by vm.prefs.workoutsGoalWeek.collectAsStateWithLifecycle()
+                val targetWeightKg by vm.prefs.targetWeightKg.collectAsStateWithLifecycle()
                 val hrMonitoring by vm.prefs.hrMonitoring.collectAsStateWithLifecycle()
                 val spo2Monitoring by vm.prefs.spo2Monitoring.collectAsStateWithLifecycle()
                 val sleepTracking by vm.prefs.sleepTracking.collectAsStateWithLifecycle()
@@ -174,9 +179,10 @@ class MainActivity : ComponentActivity() {
                                 latestSpo2 = spo2History.firstOrNull(),
                                 latestBp = bpHistory.firstOrNull(),
                                 latestSteps = latestSteps,
+                                stepHistory = stepHistory,
                                 heartRateHistory = hrHistory,
                                 stepGoal = stepGoal,
-                                targetWeightKg = 65.0f,
+                                targetWeightKg = targetWeightKg,
                                 currentWeightKg = 64.0f,
                                 onOpenRecords = { subScreen = "records" },
                                 onOpenSettings = { subScreen = "settings" },
@@ -237,6 +243,11 @@ class MainActivity : ComponentActivity() {
                             )
                             else -> ProfileScreen(
                                 stepGoal = stepGoal,
+                                distanceGoalKm = distanceGoalKm,
+                                caloriesGoalKcal = caloriesGoalKcal,
+                                sleepGoalHours = sleepGoalHours,
+                                workoutsGoalWeek = workoutsGoalWeek,
+                                targetWeightKg = targetWeightKg,
                                 hrMonitoring = hrMonitoring,
                                 spo2Monitoring = spo2Monitoring,
                                 sleepTracking = sleepTracking,
@@ -245,7 +256,7 @@ class MainActivity : ComponentActivity() {
                                 onSetSpo2Monitoring = vm.prefs::setSpo2Monitoring,
                                 onSetSleepTracking = vm.prefs::setSleepTracking,
                                 onSetProfileImageUri = vm.prefs::setProfileImageUri,
-                                onUpdateStepGoal = vm.prefs::setStepGoal,
+                                onUpdateAllGoals = vm.prefs::setAllGoals,
                                 onOpenSettings = { subScreen = "settings" },
                                 onOpenNotifications = { subScreen = "notifications" },
                                 modifier = Modifier.padding(padding)

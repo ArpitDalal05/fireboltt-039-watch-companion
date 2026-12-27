@@ -55,6 +55,11 @@ import com.independent.smartwatch.ui.theme.AppTokens
 @Composable
 fun ProfileScreen(
     stepGoal: Int,
+    distanceGoalKm: Float,
+    caloriesGoalKcal: Int,
+    sleepGoalHours: Int,
+    workoutsGoalWeek: Int,
+    targetWeightKg: Float,
     hrMonitoring: Boolean,
     spo2Monitoring: Boolean,
     sleepTracking: Boolean,
@@ -63,7 +68,7 @@ fun ProfileScreen(
     onSetSpo2Monitoring: (Boolean) -> Unit,
     onSetSleepTracking: (Boolean) -> Unit,
     onSetProfileImageUri: (String?) -> Unit,
-    onUpdateStepGoal: (Int) -> Unit,
+    onUpdateAllGoals: (steps: Int, distKm: Float, calKcal: Int, sleepHrs: Int, workoutsWk: Int, weightKg: Float) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenNotifications: () -> Unit,
     modifier: Modifier = Modifier
@@ -71,7 +76,12 @@ fun ProfileScreen(
     val context = LocalContext.current
     var userName by rememberSaveable { mutableStateOf("FireBoltt User") }
     var showEditGoal by remember { mutableStateOf(false) }
-    var goalInput by remember(stepGoal) { mutableStateOf(stepGoal.toString()) }
+    var goalStepsInput by remember(stepGoal) { mutableStateOf(stepGoal.toString()) }
+    var goalDistInput by remember(distanceGoalKm) { mutableStateOf(distanceGoalKm.toString()) }
+    var goalCalInput by remember(caloriesGoalKcal) { mutableStateOf(caloriesGoalKcal.toString()) }
+    var goalSleepInput by remember(sleepGoalHours) { mutableStateOf(sleepGoalHours.toString()) }
+    var goalWorkoutsInput by remember(workoutsGoalWeek) { mutableStateOf(workoutsGoalWeek.toString()) }
+    var goalWeightInput by remember(targetWeightKg) { mutableStateOf(targetWeightKg.toString()) }
 
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) {
@@ -187,13 +197,13 @@ fun ProfileScreen(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(AppTokens.Space8)) {
                         GoalMiniTile(WatchIconKind.STEPS, "%,d".format(stepGoal), "Steps / day", 0.72f, Modifier.weight(1f))
-                        GoalMiniTile(WatchIconKind.DISTANCE, "5.0", "km / day", 0.60f, Modifier.weight(1f))
-                        GoalMiniTile(WatchIconKind.CALORIES, "300", "kcal / day", 0.65f, Modifier.weight(1f))
+                        GoalMiniTile(WatchIconKind.DISTANCE, String.format(java.util.Locale.US, "%.1f", distanceGoalKm), "km / day", 0.60f, Modifier.weight(1f))
+                        GoalMiniTile(WatchIconKind.CALORIES, "$caloriesGoalKcal", "kcal / day", 0.65f, Modifier.weight(1f))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(AppTokens.Space8)) {
-                        GoalMiniTile(WatchIconKind.SLEEP, "8h", "Sleep / day", 0.81f, Modifier.weight(1f))
-                        GoalMiniTile(WatchIconKind.DUMBBELL, "4", "Workouts / wk", 0.50f, Modifier.weight(1f))
-                        GoalMiniTile(WatchIconKind.WEIGHT, "62 kg", "Target Weight", 0.70f, Modifier.weight(1f))
+                        GoalMiniTile(WatchIconKind.SLEEP, "${sleepGoalHours}h", "Sleep / day", 0.81f, Modifier.weight(1f))
+                        GoalMiniTile(WatchIconKind.DUMBBELL, "$workoutsGoalWeek", "Workouts / wk", 0.50f, Modifier.weight(1f))
+                        GoalMiniTile(WatchIconKind.WEIGHT, String.format(java.util.Locale.US, "%.0f kg", targetWeightKg), "Target Weight", 0.70f, Modifier.weight(1f))
                     }
                 }
             }
@@ -259,22 +269,68 @@ fun ProfileScreen(
         AlertDialog(
             onDismissRequest = { showEditGoal = false },
             containerColor = AppTokens.SurfaceCard,
-            title = { Text("Edit Daily Step Goal", fontWeight = FontWeight.Bold, color = AppTokens.TextPrimary) },
+            title = { Text("Edit My Goals", fontWeight = FontWeight.Bold, color = AppTokens.TextPrimary) },
             text = {
-                OutlinedTextField(
-                    value = goalInput,
-                    onValueChange = { goalInput = it.filter { ch -> ch.isDigit() } },
-                    label = { Text("Steps per day") },
-                    singleLine = true
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = goalStepsInput,
+                        onValueChange = { goalStepsInput = it.filter { ch -> ch.isDigit() } },
+                        label = { Text("Steps / day") },
+                        singleLine = true
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = goalDistInput,
+                            onValueChange = { goalDistInput = it.filter { ch -> ch.isDigit() || ch == '.' } },
+                            label = { Text("km / day") },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedTextField(
+                            value = goalCalInput,
+                            onValueChange = { goalCalInput = it.filter { ch -> ch.isDigit() } },
+                            label = { Text("kcal / day") },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = goalSleepInput,
+                            onValueChange = { goalSleepInput = it.filter { ch -> ch.isDigit() } },
+                            label = { Text("Sleep (hrs)") },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedTextField(
+                            value = goalWorkoutsInput,
+                            onValueChange = { goalWorkoutsInput = it.filter { ch -> ch.isDigit() } },
+                            label = { Text("Workouts / wk") },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    OutlinedTextField(
+                        value = goalWeightInput,
+                        onValueChange = { goalWeightInput = it.filter { ch -> ch.isDigit() || ch == '.' } },
+                        label = { Text("Target Weight (kg)") },
+                        singleLine = true
+                    )
+                }
             },
             confirmButton = {
                 TextButton(onClick = {
-                    val parsed = goalInput.toIntOrNull()?.coerceIn(1000, 50000) ?: stepGoal
-                    onUpdateStepGoal(parsed)
+                    onUpdateAllGoals(
+                        goalStepsInput.toIntOrNull()?.coerceIn(1000, 50000) ?: stepGoal,
+                        goalDistInput.toFloatOrNull()?.coerceIn(0.5f, 100f) ?: distanceGoalKm,
+                        goalCalInput.toIntOrNull()?.coerceIn(50, 5000) ?: caloriesGoalKcal,
+                        goalSleepInput.toIntOrNull()?.coerceIn(1, 16) ?: sleepGoalHours,
+                        goalWorkoutsInput.toIntOrNull()?.coerceIn(1, 21) ?: workoutsGoalWeek,
+                        goalWeightInput.toFloatOrNull()?.coerceIn(25f, 250f) ?: targetWeightKg
+                    )
                     showEditGoal = false
                 }) {
-                    Text("Save", color = AppTokens.Primary, fontWeight = FontWeight.SemiBold)
+                    Text("Save All", color = AppTokens.Primary, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {

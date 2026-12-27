@@ -111,11 +111,13 @@ class ConnectionRepository(
         scope.launch {
             gattManager.state.collect { st ->
                 if (st == ConnectionState.READY) {
-                    // Da Fit post-connect handshake: createBond + 0x31 Time Sync + 0xBB Timezone
+                    // Da Fit post-connect handshake: createBond/HFP + 0x31 Time Sync + 0xBB Timezone + 0xF1 + 0x87
                     gattManager.ensureBondIfNeeded()
                     sendCommand("TIME_SYNC", CrrepaTimeSyncEncoder.buildTimeSyncPayload())
                     sendCommand("TIMEZONE_SYNC", CrrepaTimeSyncEncoder.buildTimezoneOffsetPayload())
-                    logger.info("ConnRepo", "Post-connect handshake (bond + 0x31 + 0xBB) sent")
+                    sendCommand("QUERY_BT_ADDRESS", byteArrayOf(0x00))
+                    sendCommand("SEND_BOND_STATE", byteArrayOf(0x04, 0x01))
+                    logger.info("ConnRepo", "Post-connect handshake (bond/HFP + 0x31 + 0xBB + 0xF1 + 0x87) sent")
                 }
             }
         }
@@ -151,6 +153,22 @@ class ConnectionRepository(
                     }
                     is WatchProtocolEvent.CrrepaFrame -> {
                         logger.rawPacket("ConnRepo", "CRREPA RX opcode=0x${event.opcode.toString(16)} len=${event.raw.size}")
+                        if (event.opcode == 0xF1 && event.payload.size >= 6) {
+                            val mac = event.payload.take(6).joinToString(":") { "%02X".format(it) }
+                            logger.ble("ConnRepo", "Watch Classic BT MAC = $mac")
+                            runCatching {
+                                val adapter = gattManager.let {
+                                    android.bluetooth.BluetoothAdapter.getDefaultAdapter()
+                                }
+                                val classicDev = adapter?.getRemoteDevice(mac)
+                                if (classicDev != null) {
+                                    if (classicDev.bondState == android.bluetooth.BluetoothDevice.BOND_NONE) {
+                                        classicDev.createBond()
+                                    }
+                                    gattManager.connectClassicHeadset(classicDev)
+                                }
+                            }
+                        }
                         healthAggregator.onCrrepaFrame(event.opcode, event.payload, event.raw)
                         if (isCameraShutterOpen && event.opcode in setOf(0x66, 0x65, 0x53)) {
                             _cameraShutterTrigger.tryEmit(Unit)

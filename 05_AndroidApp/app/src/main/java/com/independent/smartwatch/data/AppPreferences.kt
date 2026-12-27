@@ -45,6 +45,21 @@ class AppPreferences(context: Context) {
     private val _selectedWatchFace = MutableStateFlow(prefs.getInt("selected_watch_face", 0))
     val selectedWatchFace: StateFlow<Int> = _selectedWatchFace.asStateFlow()
 
+    private val _distanceGoalKm = MutableStateFlow(prefs.getFloat("distance_goal_km", 5.0f))
+    val distanceGoalKm: StateFlow<Float> = _distanceGoalKm.asStateFlow()
+
+    private val _caloriesGoalKcal = MutableStateFlow(prefs.getInt("calories_goal_kcal", 300))
+    val caloriesGoalKcal: StateFlow<Int> = _caloriesGoalKcal.asStateFlow()
+
+    private val _sleepGoalHours = MutableStateFlow(prefs.getInt("sleep_goal_hours", 8))
+    val sleepGoalHours: StateFlow<Int> = _sleepGoalHours.asStateFlow()
+
+    private val _workoutsGoalWeek = MutableStateFlow(prefs.getInt("workouts_goal_week", 4))
+    val workoutsGoalWeek: StateFlow<Int> = _workoutsGoalWeek.asStateFlow()
+
+    private val _targetWeightKg = MutableStateFlow(prefs.getFloat("target_weight_kg", 62.0f))
+    val targetWeightKg: StateFlow<Float> = _targetWeightKg.asStateFlow()
+
     fun setThemeMode(mode: AppThemeMode) {
         prefs.edit().putString("theme_mode", mode.id).apply()
         _themeMode.value = mode
@@ -88,5 +103,29 @@ class AppPreferences(context: Context) {
     fun setSelectedWatchFace(index: Int) {
         prefs.edit().putInt("selected_watch_face", index).apply()
         _selectedWatchFace.value = index
+    }
+
+    fun setAllGoals(
+        steps: Int,
+        distanceKm: Float,
+        caloriesKcal: Int,
+        sleepHours: Int,
+        workoutsWeek: Int,
+        targetWeightKg: Float
+    ) {
+        prefs.edit()
+            .putInt("step_goal", steps)
+            .putFloat("distance_goal_km", distanceKm)
+            .putInt("calories_goal_kcal", caloriesKcal)
+            .putInt("sleep_goal_hours", sleepHours)
+            .putInt("workouts_goal_week", workoutsWeek)
+            .putFloat("target_weight_kg", targetWeightKg)
+            .apply()
+        _stepGoal.value = steps
+        _distanceGoalKm.value = distanceKm
+        _caloriesGoalKcal.value = caloriesKcal
+        _sleepGoalHours.value = sleepHours
+        _workoutsGoalWeek.value = workoutsWeek
+        _targetWeightKg.value = targetWeightKg
     }
 }

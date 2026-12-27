@@ -282,15 +282,25 @@ fun HourlyBarChart(
             val slotW = size.width / count
             val barW = (slotW * 0.48f).coerceAtLeast(3.dp.toPx())
             values.forEachIndexed { idx, v ->
-                val norm = v.coerceIn(0.06f, 1f)
-                val barH = size.height * norm
                 val x = idx * slotW + (slotW - barW) / 2f
-                drawRoundRect(
-                    color = if (v > 0f) accentColor else AppTokens.BorderHairline.copy(alpha = 0.7f),
-                    topLeft = Offset(x, size.height - barH),
-                    size = Size(barW, barH),
-                    cornerRadius = CornerRadius(barW / 2f, barW / 2f)
-                )
+                if (v > 0f) {
+                    val norm = v.coerceIn(0.08f, 1f)
+                    val barH = size.height * norm
+                    drawRoundRect(
+                        color = accentColor,
+                        topLeft = Offset(x, size.height - barH),
+                        size = Size(barW, barH),
+                        cornerRadius = CornerRadius(barW / 2f, barW / 2f)
+                    )
+                } else {
+                    val dotH = 2.dp.toPx()
+                    drawRoundRect(
+                        color = AppTokens.BorderHairline.copy(alpha = 0.65f),
+                        topLeft = Offset(x, size.height - dotH),
+                        size = Size(barW, dotH),
+                        cornerRadius = CornerRadius(barW / 2f, barW / 2f)
+                    )
+                }
             }
         }
         Spacer(Modifier.height(4.dp))

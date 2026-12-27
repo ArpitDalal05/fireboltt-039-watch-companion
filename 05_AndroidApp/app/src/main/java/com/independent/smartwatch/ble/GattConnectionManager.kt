@@ -439,6 +439,28 @@ class GattConnectionManager(
             logger.ble("GattMgr", "Initiating createBond() for ${dev.address}")
             runCatching { dev.createBond() }
         }
+        connectClassicHeadset(dev)
+    }
+
+    @SuppressLint("MissingPermission")
+    fun connectClassicHeadset(targetDevice: BluetoothDevice? = activeGatt?.device ?: lastDevice) {
+        val dev = targetDevice ?: return
+        val adapter = context.getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter ?: return
+        runCatching {
+            adapter.getProfileProxy(context, object : BluetoothProfile.ServiceListener {
+                override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
+                    if (profile == BluetoothProfile.HEADSET) {
+                        runCatching {
+                            val connectMethod = proxy.javaClass.getMethod("connect", BluetoothDevice::class.java)
+                            connectMethod.invoke(proxy, dev)
+                            logger.ble("GattMgr", "Requested HFP Headset connect -> ${dev.address}")
+                        }
+                        adapter.closeProfileProxy(BluetoothProfile.HEADSET, proxy)
+                    }
+                }
+                override fun onServiceDisconnected(profile: Int) = Unit
+            }, BluetoothProfile.HEADSET)
+        }
     }
 
     suspend fun writeCrrepaBytes(bytes: ByteArray): Boolean {

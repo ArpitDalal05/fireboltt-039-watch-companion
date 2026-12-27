@@ -253,6 +253,15 @@ fun DeviceScreen(
                         }
                     }
 
+                    if (hasPermissions && !isScanning) {
+                        SecondaryBoneButton(
+                            text = "Pair Call Audio (Bluetooth Settings)",
+                            onClick = {
+                                context.startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS))
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                     if (hasPermissions) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),

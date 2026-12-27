@@ -37,6 +37,7 @@ import com.independent.smartwatch.ble.DiscoveredWatch
 import com.independent.smartwatch.data.db.BloodPressureReadingEntity
 import com.independent.smartwatch.data.db.HeartRateEntity
 import com.independent.smartwatch.data.db.SpO2ReadingEntity
+import com.independent.smartwatch.data.db.StepReadingEntity
 import com.independent.smartwatch.protocol.HeartRateMeasurement
 import com.independent.smartwatch.protocol.StepMeasurement
 import com.independent.smartwatch.ui.components.CircularGoalRing
@@ -69,6 +70,7 @@ fun HomeScreen(
     latestSpo2: SpO2ReadingEntity?,
     latestBp: BloodPressureReadingEntity?,
     latestSteps: StepMeasurement?,
+    stepHistory: List<StepReadingEntity>,
     heartRateHistory: List<HeartRateEntity>,
     stepGoal: Int,
     targetWeightKg: Float,
@@ -218,12 +220,21 @@ fun HomeScreen(
                                 size = 82.dp
                             )
                         }
+                        val hourlyBuckets = FloatArray(24)
+                        if (stepCount != null && stepCount > 0 && stepHistory.isNotEmpty()) {
+                            val calHour = Calendar.getInstance()
+                            stepHistory.forEach { rec ->
+                                calHour.timeInMillis = rec.timestampMs
+                                val hr = calHour.get(Calendar.HOUR_OF_DAY).coerceIn(0, 23)
+                                hourlyBuckets[hr] = maxOf(hourlyBuckets[hr], rec.steps.toFloat())
+                            }
+                            val maxBucket = hourlyBuckets.maxOrNull()?.coerceAtLeast(1f) ?: 1f
+                            for (i in 0 until 24) {
+                                hourlyBuckets[i] = (hourlyBuckets[i] / maxBucket).coerceIn(0f, 1f)
+                            }
+                        }
                         HourlyBarChart(
-                            values = if (stepCount != null) {
-                                List(24) { idx -> if (idx in 7..20) 0.25f + ((idx % 4) * 0.18f) else 0.0f }
-                            } else {
-                                List(24) { 0f }
-                            },
+                            values = hourlyBuckets.toList(),
                             accentColor = AppTokens.Primary
                         )
                     }
