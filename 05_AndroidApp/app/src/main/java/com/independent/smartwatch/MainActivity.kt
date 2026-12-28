@@ -102,6 +102,7 @@ class MainActivity : ComponentActivity() {
                 val healthStatuses by vm.repository.healthSessionStatuses.collectAsStateWithLifecycle()
                 val actionBanner by vm.actionBanner.collectAsStateWithLifecycle()
                 val watchFaceUploadState by vm.watchFaceUploadState.collectAsStateWithLifecycle()
+                val backupStatus by vm.backupStatus.collectAsStateWithLifecycle()
 
                 val stepGoal by vm.prefs.stepGoal.collectAsStateWithLifecycle()
                 val distanceGoalKm by vm.prefs.distanceGoalKm.collectAsStateWithLifecycle()
@@ -195,8 +196,10 @@ class MainActivity : ComponentActivity() {
                             )
                             1 -> ActivityScreen(
                                 latestSteps = latestSteps,
+                                stepHistory = stepHistory,
                                 workoutLogs = workoutLogs,
                                 stepGoal = stepGoal,
+                                backupStatus = backupStatus,
                                 onSaveWorkout = vm::saveWorkoutLog,
                                 onOpenNotifications = { subScreen = "notifications" },
                                 onOpenRecords = { subScreen = "records" },

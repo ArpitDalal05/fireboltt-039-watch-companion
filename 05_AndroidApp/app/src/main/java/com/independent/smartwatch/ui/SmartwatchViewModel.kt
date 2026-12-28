@@ -11,6 +11,7 @@ import com.independent.smartwatch.ble.GattConnectionManager
 import com.independent.smartwatch.data.AppPreferences
 import com.independent.smartwatch.data.AppThemeMode
 import com.independent.smartwatch.data.ConnectionRepository
+import com.independent.smartwatch.data.SupabaseBackupManager
 import com.independent.smartwatch.data.db.AppDatabase
 import com.independent.smartwatch.diag.DiagnosticLogger
 import com.independent.smartwatch.health.HealthMetricType
@@ -21,6 +22,7 @@ import com.independent.smartwatch.protocol.CrrepaFrameProtocol
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -45,6 +47,27 @@ class SmartwatchViewModel(application: Application) : AndroidViewModel(applicati
         commandEngine = commandEngine,
         scope = viewModelScope
     )
+
+    val backupManager = SupabaseBackupManager(
+        context = application,
+        logger = logger,
+        scope = viewModelScope,
+        onNetworkAvailable = { triggerAutoBackup() }
+    ).also { it.startMonitoring() }
+    val backupStatus: StateFlow<String> = backupManager.status
+
+    private fun triggerAutoBackup() {
+        viewModelScope.launch {
+            backupManager.backupAllAsync(
+                steps = repository.stepHistory.firstOrNull().orEmpty(),
+                workouts = repository.workoutLogs.firstOrNull().orEmpty(),
+                heartRates = repository.heartRateHistory.firstOrNull().orEmpty(),
+                spo2s = repository.spo2History.firstOrNull().orEmpty(),
+                bps = repository.bloodPressureHistory.firstOrNull().orEmpty(),
+                batteries = repository.batteryHistory.firstOrNull().orEmpty()
+            )
+        }
+    }
 
     private val _actionBanner = MutableStateFlow<String?>(null)
     val actionBanner: StateFlow<String?> = _actionBanner.asStateFlow()
@@ -207,6 +230,7 @@ class SmartwatchViewModel(application: Application) : AndroidViewModel(applicati
 
     override fun onCleared() {
         super.onCleared()
+        backupManager.stopMonitoring()
         repository.stopScan()
         repository.release()
     }

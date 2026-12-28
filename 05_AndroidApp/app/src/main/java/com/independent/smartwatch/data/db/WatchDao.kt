@@ -23,7 +23,7 @@ interface WatchDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertHeartRate(reading: HeartRateEntity): Long
 
-    @Query("SELECT * FROM heart_rate_readings ORDER BY timestampMs DESC LIMIT 50")
+    @Query("SELECT * FROM heart_rate_readings ORDER BY timestampMs DESC LIMIT 300")
     fun observeHeartRateReadings(): Flow<List<HeartRateEntity>>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -41,7 +41,7 @@ interface WatchDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertSteps(reading: StepReadingEntity): Long
 
-    @Query("SELECT * FROM step_readings ORDER BY timestampMs DESC LIMIT 50")
+    @Query("SELECT * FROM step_readings ORDER BY timestampMs DESC LIMIT 1000")
     fun observeStepReadings(): Flow<List<StepReadingEntity>>
 
     @Insert
@@ -53,6 +53,6 @@ interface WatchDao {
     @Insert
     suspend fun insertWorkoutLog(log: WorkoutLogEntity)
 
-    @Query("SELECT * FROM workout_logs ORDER BY timestampMs DESC LIMIT 30")
+    @Query("SELECT * FROM workout_logs ORDER BY timestampMs DESC LIMIT 500")
     fun observeWorkoutLogs(): Flow<List<WorkoutLogEntity>>
 }
