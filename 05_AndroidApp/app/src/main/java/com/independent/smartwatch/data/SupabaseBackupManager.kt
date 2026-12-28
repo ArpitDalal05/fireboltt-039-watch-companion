@@ -45,8 +45,13 @@ class SupabaseBackupManager(
 
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
 
-    fun getUrl(): String = prefs.getString("supabase_url", "")?.trim().orEmpty()
-    fun getApiKey(): String = prefs.getString("supabase_key", "")?.trim().orEmpty()
+    companion object {
+        const val DEFAULT_URL = "https://nhcwmibsdqivmfxtamao.supabase.co"
+        const val DEFAULT_PUBLISHABLE_KEY = "sb_publishable__l-4NhXoT6gL-mL8Q6j5pA_VvtVMSgO"
+    }
+
+    fun getUrl(): String = prefs.getString("supabase_url", DEFAULT_URL)?.trim().orEmpty().ifBlank { DEFAULT_URL }
+    fun getApiKey(): String = prefs.getString("supabase_key", DEFAULT_PUBLISHABLE_KEY)?.trim().orEmpty().ifBlank { DEFAULT_PUBLISHABLE_KEY }
 
     fun configure(url: String, apiKey: String) {
         prefs.edit()
@@ -221,7 +226,9 @@ class SupabaseBackupManager(
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json")
                 setRequestProperty("apikey", key)
-                setRequestProperty("Authorization", "Bearer $key")
+                if (key.startsWith("eyJ")) {
+                    setRequestProperty("Authorization", "Bearer $key")
+                }
                 setRequestProperty("Prefer", "resolution=merge-duplicates,return=minimal")
             }
             conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }

@@ -56,6 +56,12 @@ class SmartwatchViewModel(application: Application) : AndroidViewModel(applicati
     ).also { it.startMonitoring() }
     val backupStatus: StateFlow<String> = backupManager.status
 
+    init {
+        if (backupManager.isOnline()) {
+            triggerAutoBackup()
+        }
+    }
+
     private fun triggerAutoBackup() {
         viewModelScope.launch {
             backupManager.backupAllAsync(
