@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⌚ WatchCompanion — FireBoltt 039
+#  WatchCompanion — FireBoltt 039
 
 **An independent, offline-first Android companion app for the FireBoltt 039 smartwatch — zero dependency on Da Fit.**
 
