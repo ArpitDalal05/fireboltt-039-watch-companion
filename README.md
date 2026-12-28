@@ -26,7 +26,7 @@ Smartwatches shouldn't lock your health data or customization behind a closed co
 
 ---
 
-## ✨ Features
+##  Features
 
 - **Native BLE Connection Lifecycle** — Serialized `GattOperationQueue`, sequential CCCD subscriptions, MTU `247` negotiation (`244`-byte chunks), `FireBoltt 039`-only advertisement filtering (`FEEA` + `BFW` + platform `4`), and bounded reconnects.
 - **Full Custom Watch-Face Uploader** — Direct `0x39` layout negotiation (`240×284` main / `140×163` thumb / `LZO`), `libminilzo.so` compression (`L4.e`), chunked streaming over `FEE6` with `15 ms` pacing, `CRC-16` (`0xFEEA`) verification, `0x6E [00 00 00 00]` commit, and `0x38` layout update with MD5 nibbles.
@@ -41,7 +41,7 @@ Smartwatches shouldn't lock your health data or customization behind a closed co
 
 ---
 
-## 📸 Live Screenshots
+##  Live Screenshots
 
 Captured directly from a physical Android device (`cc7afddd`, `1080×2400`) connected to **FireBoltt 039**:
 
@@ -55,7 +55,7 @@ Captured directly from a physical Android device (`cc7afddd`, `1080×2400`) conn
 
 ---
 
-## 🔬 BLE Protocol & Architecture
+##  BLE Protocol & Architecture
 
 ```mermaid
 flowchart LR
@@ -94,7 +94,7 @@ For the full chronological engineering log and every bug fixed from `v1.5.0` →
 
 ---
 
-## 🛠️ Build & Install
+##  Build & Install
 
 ```powershell
 # Run all 40 unit tests and assemble the debug APK
@@ -117,7 +117,7 @@ adb install -r "D:\SmartwatchProject\05_AndroidApp\app\build\outputs\apk\debug\a
 
 ---
 
-## ☁️ Optional Supabase Auto-Backup
+##  Optional Supabase Auto-Backup
 
 Room on-device storage works out of the box with zero setup. To enable automatic cloud backups:
 
@@ -127,8 +127,3 @@ Room on-device storage works out of the box with zero setup. To enable automatic
 4. `SupabaseBackupManager` automatically monitors internet connectivity via `ConnectivityManager` and upserts local records when online.
 
 ---
-
-## 🧠 Skills Used
-
-- **`brand`** (`C:\Users\Arpit\.gemini\config\skills\brand\SKILL.md`) — Used for voice consistency, visual identity hierarchy, color-matched badge tokens (`#FC60A8`, `#710627`, `#38A700`, `#6B6D76`), and structured messaging in this `README.md`.
-- **Android App Design & Engineering Skills (applied across prior UI/UX iterations in this project):** `design-system`, `mobile-design`, `high-end-visual-design`, `design-spells`, `ui-states`, `ui-a11y`.
