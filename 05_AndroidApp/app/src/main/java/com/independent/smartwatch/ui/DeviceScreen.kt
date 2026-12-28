@@ -25,8 +25,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -97,14 +99,7 @@ fun DeviceScreen(
 ) {
     val context = LocalContext.current
     val watchFaces = remember {
-        listOf(
-            "Kid Krishna" to R.drawable.watchface_krishna,
-            "Bunny Chibi" to R.drawable.watchface_anime,
-            "Animated Me" to R.drawable.watchface_avatar,
-            "Bal Ganesha" to R.drawable.watchface_ganesha,
-            "Cyber Me" to R.drawable.watchface_cyberme,
-            "Sakura Kitty" to R.drawable.watchface_sakura
-        )
+        WatchFaceCatalog.items.map { it.label to it.resId }
     }
     var modal by remember { mutableStateOf(DeviceModal.NONE) }
     var alarmHour by remember { mutableIntStateOf(7) }
@@ -535,60 +530,71 @@ fun DeviceScreen(
                                 modifier = Modifier.weight(1f)
                             )
                         }
-                        watchFaces.chunked(3).forEachIndexed { rowIdx, rowItems ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                rowItems.forEachIndexed { colIdx, (label, resId) ->
-                                    val idx = rowIdx * 3 + colIdx
-                                    val isSelected = idx == selectedWatchFace
-                                    Column(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .clickable {
-                                                onSelectWatchFace(idx, label, timePosition)
-                                                modal = DeviceModal.NONE
-                                            }
-                                            .padding(2.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        Box(
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 380.dp)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            watchFaces.chunked(3).forEachIndexed { rowIdx, rowItems ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    rowItems.forEachIndexed { colIdx, (label, resId) ->
+                                        val idx = rowIdx * 3 + colIdx
+                                        val isSelected = idx == selectedWatchFace
+                                        Column(
                                             modifier = Modifier
-                                                .size(72.dp)
-                                                .clip(RoundedCornerShape(14.dp))
-                                                .then(
-                                                    if (isSelected) Modifier.border(2.5.dp, AppTokens.Primary, RoundedCornerShape(14.dp))
-                                                    else Modifier.border(1.dp, AppTokens.BorderHairline, RoundedCornerShape(14.dp))
-                                                )
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(12.dp))
+                                                .clickable {
+                                                    onSelectWatchFace(idx, label, timePosition)
+                                                    modal = DeviceModal.NONE
+                                                }
+                                                .padding(2.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
-                                            Image(
-                                                painter = painterResource(id = resId),
-                                                contentDescription = label,
-                                                contentScale = ContentScale.Crop,
-                                                modifier = Modifier.fillMaxSize()
-                                            )
-                                            Column(
+                                            Box(
                                                 modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .align(if (timePosition == 0) Alignment.TopCenter else Alignment.BottomCenter)
-                                                    .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f))
-                                                    .padding(vertical = 2.dp),
-                                                horizontalAlignment = Alignment.CenterHorizontally
+                                                    .size(72.dp)
+                                                    .clip(RoundedCornerShape(14.dp))
+                                                    .then(
+                                                        if (isSelected) Modifier.border(2.5.dp, AppTokens.Primary, RoundedCornerShape(14.dp))
+                                                        else Modifier.border(1.dp, AppTokens.BorderHairline, RoundedCornerShape(14.dp))
+                                                    )
                                             ) {
-                                                Text(liveClockText, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color.White)
-                                                Text(liveDateText, fontSize = 7.sp, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f))
+                                                Image(
+                                                    painter = painterResource(id = resId),
+                                                    contentDescription = label,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = Modifier.fillMaxSize()
+                                                )
+                                                Column(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .align(if (timePosition == 0) Alignment.TopCenter else Alignment.BottomCenter)
+                                                        .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f))
+                                                        .padding(vertical = 2.dp),
+                                                    horizontalAlignment = Alignment.CenterHorizontally
+                                                ) {
+                                                    Text(liveClockText, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color.White)
+                                                    Text(liveDateText, fontSize = 7.sp, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f))
+                                                }
                                             }
+                                            Spacer(Modifier.height(4.dp))
+                                            Text(
+                                                label,
+                                                fontSize = 10.sp,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                                color = if (isSelected) AppTokens.Primary else AppTokens.TextPrimary,
+                                                maxLines = 1
+                                            )
                                         }
-                                        Spacer(Modifier.height(4.dp))
-                                        Text(
-                                            label,
-                                            fontSize = 10.sp,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (isSelected) AppTokens.Primary else AppTokens.TextPrimary,
-                                            maxLines = 1
-                                        )
+                                    }
+                                    repeat(3 - rowItems.size) {
+                                        Spacer(Modifier.weight(1f))
                                     }
                                 }
                             }

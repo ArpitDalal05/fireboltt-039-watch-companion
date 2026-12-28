@@ -185,14 +185,7 @@ class SmartwatchViewModel(application: Application) : AndroidViewModel(applicati
     fun selectWatchFace(index: Int, label: String, timePosition: Int = 0) {
         prefs.setSelectedWatchFace(index)
         viewModelScope.launch {
-            val resId = when (index) {
-                0 -> R.drawable.watchface_krishna
-                1 -> R.drawable.watchface_anime
-                2 -> R.drawable.watchface_avatar
-                3 -> R.drawable.watchface_ganesha
-                4 -> R.drawable.watchface_cyberme
-                else -> R.drawable.watchface_sakura
-            }
+            val resId = WatchFaceCatalog.items.getOrElse(index) { WatchFaceCatalog.items.first() }.resId
             val bitmap = BitmapFactory.decodeResource(getApplication<Application>().resources, resId)
             if (bitmap == null) {
                 _actionBanner.value = "Failed to decode '$label' watch face image"
