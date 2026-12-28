@@ -5,6 +5,7 @@ import com.independent.smartwatch.ble.CrrepaSppClient
 import com.independent.smartwatch.diag.DiagnosticLogger
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -50,6 +51,9 @@ class CrrepaWatchFaceUploader(
 
     @Volatile
     private var pendingFileEventDeferred: CompletableDeferred<CrrepaFileTransEvent>? = null
+
+    @Volatile
+    private var lastBle0x6EGotAck: Boolean = false
 
     fun onWatchFaceLayoutResponse(payload: ByteArray) {
         val parsed = CrrepaWatchFaceLayoutParser.parse(payload)
@@ -116,60 +120,65 @@ class CrrepaWatchFaceUploader(
             val expectedCrc = CrrepaWatchFaceCrc16.computeInt(binBytes)
             val md5Hex = CrrepaWatchFaceEncoder.md5Hex32(binBytes)
 
-            // 3. Apply layout metadata (0x38) with real MD5
+            // 3. Primary path: Da Fit `com.crrepa.n0.b` / `L4.d` (BLE 0x6E control on FEE2 + raw chunks on FEE6)
             _state.value = WatchFaceUploadState(
-                stage = WatchFaceUploadStage.APPLYING_LAYOUT,
-                progressPercent = 12,
-                message = "Updating watch face layout...",
+                stage = WatchFaceUploadStage.CONNECTING_TRANSPORT,
+                progressPercent = 15,
+                message = "Uploading via BLE watch-face channel...",
                 totalBytes = binBytes.size
             )
-            val layoutPayload = ByteArray(37).apply {
-                this[0] = timePosition.toByte()
-                this[1] = (layout?.timeTopContent ?: 1).toByte()
-                this[2] = (layout?.timeBottomContent ?: 2).toByte()
-                this[3] = ((textColorRgb565 ushr 8) and 0xFF).toByte()
-                this[4] = (textColorRgb565 and 0xFF).toByte()
-                md5Hex.toByteArray(Charsets.US_ASCII).copyInto(this, destinationOffset = 5, startIndex = 0, endIndex = 32)
-            }
-            sendBleCommand("SET_WATCH_FACE_LAYOUT", layoutPayload)
+            logger.ble(
+                "WatchFaceUploader",
+                "Encoded bin=${binBytes.size}B crc=0x${expectedCrc.toString(16)} md5=$md5Hex"
+            )
+            var uploaded = uploadViaBle0x6E(
+                binBytes = binBytes,
+                expectedCrc = expectedCrc,
+                currentMtu = currentMtu,
+                sendBleCommand = sendBleCommand,
+                writeMediaBytes = writeMediaBytes
+            )
 
-            // 4. Try Classic BT SPP + 0xB7 (Da Fit com.crrepa.n0.d + p082e5.a) if MAC available
-            val sppMac = classicBtMac ?: bleMac
-            var uploaded = false
-            if (!sppMac.isNullOrBlank()) {
-                _state.value = WatchFaceUploadState(
-                    stage = WatchFaceUploadStage.CONNECTING_TRANSPORT,
-                    progressPercent = 15,
-                    message = "Connecting SPP transfer channel...",
-                    totalBytes = binBytes.size
-                )
-                if (sppClient.connect(sppMac)) {
-                    try {
-                        uploaded = uploadViaSpp0xB7(binBytes, expectedCrc, sendBleCommand)
-                    } finally {
-                        sppClient.close()
+            // 4. Fallback: Classic BT SPP + 0xB7 (Da Fit `com.crrepa.n0.d` / `p082e5.a`) only if 0x6E did not complete
+            if (!uploaded && !lastBle0x6EGotAck) {
+                val sppMac = classicBtMac ?: bleMac
+                if (!sppMac.isNullOrBlank()) {
+                    _state.value = WatchFaceUploadState(
+                        stage = WatchFaceUploadStage.CONNECTING_TRANSPORT,
+                        progressPercent = 15,
+                        message = "Trying SPP transfer channel...",
+                        totalBytes = binBytes.size
+                    )
+                    if (sppClient.connect(sppMac)) {
+                        try {
+                            uploaded = uploadViaSpp0xB7(binBytes, expectedCrc, sendBleCommand)
+                        } finally {
+                            sppClient.close()
+                        }
                     }
                 }
             }
 
-            // 5. Fallback to pure BLE 0x6E + FEE5 (Da Fit com.crrepa.n0.b)
-            if (!uploaded) {
+            if (uploaded) {
+                // 5. Apply layout metadata (0x38) with real MD5 only AFTER upload succeeds
                 _state.value = WatchFaceUploadState(
-                    stage = WatchFaceUploadStage.CONNECTING_TRANSPORT,
-                    progressPercent = 15,
-                    message = "Uploading via BLE watch-face channel...",
+                    stage = WatchFaceUploadStage.APPLYING_LAYOUT,
+                    progressPercent = 99,
+                    message = "Applying watch face layout...",
                     totalBytes = binBytes.size
                 )
-                uploaded = uploadViaBle0x6E(
-                    binBytes = binBytes,
-                    expectedCrc = expectedCrc,
-                    currentMtu = currentMtu,
-                    sendBleCommand = sendBleCommand,
-                    writeMediaBytes = writeMediaBytes
-                )
-            }
-
-            if (uploaded) {
+                val layoutPayload = ByteArray(37).apply {
+                    this[0] = timePosition.toByte()
+                    this[1] = (layout?.timeTopContent ?: 1).toByte()
+                    this[2] = (layout?.timeBottomContent ?: 2).toByte()
+                    this[3] = ((textColorRgb565 ushr 8) and 0xFF).toByte()
+                    this[4] = (textColorRgb565 and 0xFF).toByte()
+                    // Matches M4.C2689j.a(): each MD5 hex char is stored as ByteUtils.toByte(c) (0..15), NOT ASCII!
+                    for (i in 0 until minOf(32, md5Hex.length)) {
+                        this[5 + i] = "0123456789abcdef".indexOf(md5Hex[i].lowercaseChar()).coerceAtLeast(0).toByte()
+                    }
+                }
+                sendBleCommand("SET_WATCH_FACE_LAYOUT", layoutPayload)
                 sendBleCommand("QUERY_WATCH_FACE_LAYOUT", null)
                 _state.value = WatchFaceUploadState(
                     stage = WatchFaceUploadStage.COMPLETED,
@@ -283,6 +292,7 @@ class CrrepaWatchFaceUploader(
         sendBleCommand: suspend (String, ByteArray?) -> CommandResult,
         writeMediaBytes: suspend (ByteArray) -> Boolean
     ): Boolean {
+        lastBle0x6EGotAck = false
         val sizePayload = byteArrayOf(
             ((binBytes.size ushr 24) and 0xFF).toByte(),
             ((binBytes.size ushr 16) and 0xFF).toByte(),
@@ -301,19 +311,28 @@ class CrrepaWatchFaceUploader(
         val totalChunks = (binBytes.size / chunkSize) + 1
         var event = withTimeoutOrNull(6000L) { firstDef.await() } ?: run {
             pendingFileEventDeferred = null
+            logger.warn("WatchFaceUploader", "BLE 0x6E timed out waiting for initial chunk request")
             return false
         }
+        lastBle0x6EGotAck = true
+        logger.ble("WatchFaceUploader", "BLE 0x6E started: chunkSize=$chunkSize totalChunks=$totalChunks firstOffset=${event.offset}")
 
         while (!event.isComplete) {
             val start = event.offset * chunkSize
-            if (start >= binBytes.size) break
+            if (start < 0 || start >= binBytes.size) {
+                logger.warn("WatchFaceUploader", "BLE 0x6E out-of-range offset=${event.offset} start=$start size=${binBytes.size}")
+                break
+            }
             val end = minOf(start + chunkSize, binBytes.size)
             val rawChunk = binBytes.copyOfRange(start, end)
             val wrapped = CrrepaWatchFaceEncoder.wrapBleChunk(rawChunk, chunkSize, hasLargeMtu)
             val nextDef = CompletableDeferred<CrrepaFileTransEvent>()
             pendingFileEventDeferred = nextDef
+            // Da Fit `p071d5.a.f76893c = 15L` pacing between FEE6 chunks
+            delay(15L)
             if (!writeMediaBytes(wrapped)) {
                 pendingFileEventDeferred = null
+                logger.warn("WatchFaceUploader", "BLE 0x6E FEE6 write failed at offset=${event.offset}")
                 return false
             }
             val pct = (15 + ((event.offset * 80) / totalChunks.coerceAtLeast(1))).coerceIn(15, 95)
@@ -325,12 +344,13 @@ class CrrepaWatchFaceUploader(
             )
             event = withTimeoutOrNull(8000L) { nextDef.await() } ?: run {
                 pendingFileEventDeferred = null
+                logger.warn("WatchFaceUploader", "BLE 0x6E timed out waiting after offset=${event.offset}")
                 return false
             }
         }
         pendingFileEventDeferred = null
         val crcMatch = event.crc16 == expectedCrc
-        logger.ble("WatchFaceUploader", "BLE 0x6E CRC16 watch=0x${event.crc16.toString(16)} local=0x${expectedCrc.toString(16)}")
+        logger.ble("WatchFaceUploader", "BLE 0x6E CRC16 watch=0x${event.crc16.toString(16)} local=0x${expectedCrc.toString(16)} match=$crcMatch")
         return crcMatch
     }
 }

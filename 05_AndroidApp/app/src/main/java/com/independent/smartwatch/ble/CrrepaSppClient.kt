@@ -46,8 +46,10 @@ class CrrepaSppClient(
         }
 
         for (uuid in uuids) {
+            var candidate: BluetoothSocket? = null
             val connected = runCatching {
                 val s = device.createInsecureRfcommSocketToServiceRecord(uuid)
+                candidate = s
                 s.connect()
                 socket = s
                 outputStream = s.outputStream
@@ -55,6 +57,7 @@ class CrrepaSppClient(
                 logger.ble("SppClient", "Connected Classic BT SPP to $macAddress ($uuid)")
                 true
             }.getOrElse { ex ->
+                runCatching { candidate?.close() }
                 logger.warn("SppClient", "SPP connect failed for $uuid: ${ex.message}")
                 false
             }

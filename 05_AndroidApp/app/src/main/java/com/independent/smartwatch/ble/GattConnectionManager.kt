@@ -475,12 +475,12 @@ class GattConnectionManager(
     }
 
     /**
-     * Writes raw watch-face / media payload to FEE5 (Da Fit `f5.g.d(byte[])`),
-     * falling back to FEE2 if FEE5 is not present.
+     * Writes raw watch-face / media payload to FEE6 (Da Fit `f5.g.d(byte[])` -> `bVarB.k()` -> `f82684i` -> `G4.a.f4535n` = "fee6"),
+     * falling back to FEE5 or FEE2 only if FEE6 is absent.
      */
     suspend fun writeCrrepaMediaBytes(bytes: ByteArray): Boolean {
         val gatt = activeGatt ?: return false
-        val ch = charsCache.fee5Write ?: charsCache.fee2Write ?: return false
+        val ch = charsCache.fee6Write ?: charsCache.fee5Write ?: charsCache.fee2Write ?: return false
         val writeType = if ((ch.properties and BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0) {
             BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
         } else {

@@ -181,9 +181,16 @@ class ConnectionRepository(
                             }
                         }
                         if (event.opcode == 0x39) {
+                            logger.ble("ConnRepo", "RX 0x39 layout (${event.payload.size}B): ${event.payload.joinToString(" ") { "%02X".format(it) }}")
                             watchFaceUploader.onWatchFaceLayoutResponse(event.payload)
                         }
-                        if (event.opcode == 0x6E || event.opcode == 0xB7) {
+                        if (event.opcode == 0x6E || event.opcode == 0xB7 || event.opcode == 0x38) {
+                            val shouldLog = event.opcode != 0x6E || event.payload.size != 2 ||
+                                (event.payload[0] == 0.toByte() && event.payload[1] == 0.toByte()) ||
+                                (event.payload[1].toInt() and 0xFF) % 100 == 0
+                            if (shouldLog) {
+                                logger.ble("ConnRepo", "RX 0x${event.opcode.toString(16)} (${event.payload.size}B): ${event.payload.joinToString(" ") { "%02X".format(it) }}")
+                            }
                             watchFaceUploader.onFileTransEvent(event.opcode, event.payload)
                         }
                         healthAggregator.onCrrepaFrame(event.opcode, event.payload, event.raw)

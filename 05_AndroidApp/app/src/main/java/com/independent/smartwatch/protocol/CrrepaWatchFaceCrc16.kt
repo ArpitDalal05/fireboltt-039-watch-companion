@@ -57,10 +57,11 @@ data class CrrepaWatchFaceLayoutInfo(
 
 /**
  * Direct Kotlin port of `Y4.C2756b.a(byte[])` for parsing `0x39` watch-face layout response.
+ * Uses `ByteUtils.twoBytes2int(b0, b1)` which is BIG-ENDIAN: `((b0 & 0xFF) << 8) + (b1 & 0xFF)`.
  */
 object CrrepaWatchFaceLayoutParser {
-    private fun twoBytes2Int(low: Byte, high: Byte): Int =
-        ((high.toInt() and 0xFF) shl 8) or (low.toInt() and 0xFF)
+    private fun twoBytes2Int(high: Byte, low: Byte): Int =
+        ((high.toInt() and 0xFF) shl 8) + (low.toInt() and 0xFF)
 
     fun parse(payload: ByteArray): CrrepaWatchFaceLayoutInfo? {
         if (payload.size < 37) return null
@@ -147,12 +148,13 @@ data class CrrepaFileTransEvent(
                     (payload[0].toInt() and 0xFF)
                 return CrrepaFileTransEvent(offset = offset, isComplete = false, crc16 = 0)
             }
-            val offset = ((payload[1].toInt() and 0xFF) shl 8) or (payload[0].toInt() and 0xFF)
+            val offset = ((payload[0].toInt() and 0xFF) shl 8) + (payload[1].toInt() and 0xFF)
             val complete = offset == COMPLETE_OFFSET
+            // Matches C4.a.a(): 4-byte response uses big-endian [2,3]; 2-byte uses [1,0]
             val crc = if (payload.size == 4) {
-                ((payload[3].toInt() and 0xFF) shl 8) or (payload[2].toInt() and 0xFF)
+                ((payload[2].toInt() and 0xFF) shl 8) + (payload[3].toInt() and 0xFF)
             } else {
-                ((payload[0].toInt() and 0xFF) shl 8) or (payload[1].toInt() and 0xFF)
+                ((payload[1].toInt() and 0xFF) shl 8) + (payload[0].toInt() and 0xFF)
             }
             return CrrepaFileTransEvent(offset = offset, isComplete = complete, crc16 = crc)
         }

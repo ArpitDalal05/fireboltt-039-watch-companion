@@ -21,8 +21,8 @@ class CrrepaWatchFaceProtocolTest {
     }
 
     @Test
-    fun `watch face layout parser decodes 4-byte LZO and 9-byte extended responses`() {
-        // 41-byte payload (37 header + 4 extra -> LZO, square)
+    fun `watch face layout parser decodes 4-byte LZO and 9-byte FireBoltt 039 big-endian responses`() {
+        // 41-byte payload (37 header + 4 extra -> LZO, square, big-endian)
         val payload4 = ByteArray(41).apply {
             this[0] = 1 // Bottom
             this[1] = 2 // Top content
@@ -30,9 +30,9 @@ class CrrepaWatchFaceProtocolTest {
             this[3] = 0xFF.toByte()
             this[4] = 0xFF.toByte()
             "0123456789abcdef0123456789abcdef".toByteArray(Charsets.US_ASCII).copyInto(this, 5)
-            // width/height = 240 (0xF0, 0x00), thum = 120 (0x78, 0x00)
-            this[37] = 0xF0.toByte(); this[38] = 0x00
-            this[39] = 0x78; this[40] = 0x00
+            // width/height = 240 (0x00, 0xF0), thum = 120 (0x00, 0x78)
+            this[37] = 0x00; this[38] = 0xF0.toByte()
+            this[39] = 0x00; this[40] = 0x78
         }
         val parsed4 = CrrepaWatchFaceLayoutParser.parse(payload4)
         assertNotNull(parsed4)
@@ -42,27 +42,28 @@ class CrrepaWatchFaceProtocolTest {
         assertEquals(120, parsed4.thumWidth)
         assertEquals(CrrepaCompressionType.LZO, parsed4.compressionType)
 
-        // 46-byte payload (37 header + 9 extra -> 240x280 RGB_DEDUPLICATION)
+        // Exact 46-byte payload captured from physical FireBoltt 039 (MOY-BFW5-2.3.5):
+        // 00 F0 00 8C 01 1C 00 A3 00 -> 240x284, thumb 140x163, LZO(0)
         val payload9 = ByteArray(46).apply {
             payload4.copyInto(this, 0, 0, 37)
-            this[37] = 0xF0.toByte(); this[38] = 0x00 // w = 240
-            this[39] = 0x78; this[40] = 0x00          // tw = 120
-            this[41] = 0x18; this[42] = 0x01          // h = 280
-            this[43] = 0x8C.toByte(); this[44] = 0x00 // th = 140
-            this[45] = 1                              // RGB_DEDUPLICATION
+            this[37] = 0x00; this[38] = 0xF0.toByte() // w = 240
+            this[39] = 0x00; this[40] = 0x8C.toByte() // tw = 140
+            this[41] = 0x01; this[42] = 0x1C          // h = 284
+            this[43] = 0x00; this[44] = 0xA3.toByte() // th = 163
+            this[45] = 0                              // LZO
         }
         val parsed9 = CrrepaWatchFaceLayoutParser.parse(payload9)
         assertNotNull(parsed9)
         assertEquals(240, parsed9!!.width)
-        assertEquals(280, parsed9.height)
-        assertEquals(120, parsed9.thumWidth)
-        assertEquals(140, parsed9.thumHeight)
-        assertEquals(CrrepaCompressionType.RGB_DEDUPLICATION, parsed9.compressionType)
+        assertEquals(284, parsed9.height)
+        assertEquals(140, parsed9.thumWidth)
+        assertEquals(163, parsed9.thumHeight)
+        assertEquals(CrrepaCompressionType.LZO, parsed9.compressionType)
     }
 
     @Test
-    fun `file trans event parser decodes chunk offset and 0xFFFF completion`() {
-        val offsetEvt = CrrepaFileTransEvent.parse(byteArrayOf(0x03, 0x00))
+    fun `file trans event parser decodes big-endian chunk offset and 0xFFFF completion`() {
+        val offsetEvt = CrrepaFileTransEvent.parse(byteArrayOf(0x00, 0x03))
         assertNotNull(offsetEvt)
         assertFalse(offsetEvt!!.isComplete)
         assertEquals(3, offsetEvt.offset)
@@ -70,7 +71,7 @@ class CrrepaWatchFaceProtocolTest {
         val doneEvt = CrrepaFileTransEvent.parse(byteArrayOf(0xFF.toByte(), 0xFF.toByte(), 0x12, 0x34))
         assertNotNull(doneEvt)
         assertTrue(doneEvt!!.isComplete)
-        assertEquals(0x3412, doneEvt.crc16)
+        assertEquals(0x1234, doneEvt.crc16)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.independent.smartwatch.diag
 
+import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,6 +42,14 @@ class DiagnosticLogger {
     }
 
     fun log(level: LogLevel, tag: String, message: String) {
+        runCatching {
+            when (level) {
+                LogLevel.INFO -> Log.i("WC_$tag", message)
+                LogLevel.BLE -> Log.i("WC_$tag", message)
+                LogLevel.WARN -> Log.w("WC_$tag", message)
+                LogLevel.ERROR -> Log.e("WC_$tag", message)
+            }
+        }
         val entry = LogEntry(
             id = nextId.getAndIncrement(),
             timestamp = timeFormat.format(Date()),
