@@ -55,6 +55,9 @@ class CrrepaWatchFaceUploader(
     @Volatile
     private var lastBle0x6EGotAck: Boolean = false
 
+    @Volatile
+    private var lastBle0x6EAbortedAtZero: Boolean = false
+
     fun onWatchFaceLayoutResponse(payload: ByteArray) {
         val parsed = CrrepaWatchFaceLayoutParser.parse(payload)
         pendingLayoutDeferred?.complete(parsed)
@@ -77,6 +80,7 @@ class CrrepaWatchFaceUploader(
         classicBtMac: String?,
         bleMac: String?,
         currentMtu: Int,
+        workDir: java.io.File? = null,
         sendBleCommand: suspend (commandId: String, payload: ByteArray?) -> CommandResult,
         writeMediaBytes: suspend (ByteArray) -> Boolean
     ): Boolean = withContext(Dispatchers.Default) {
@@ -116,7 +120,7 @@ class CrrepaWatchFaceUploader(
             } else {
                 null
             }
-            val binBytes = CrrepaWatchFaceEncoder.encodeWatchFace(mainScaled, thumbScaled, compType)
+            val binBytes = CrrepaWatchFaceEncoder.encodeWatchFace(mainScaled, thumbScaled, compType, workDir)
             val expectedCrc = CrrepaWatchFaceCrc16.computeInt(binBytes)
             val md5Hex = CrrepaWatchFaceEncoder.md5Hex32(binBytes)
 
@@ -135,9 +139,23 @@ class CrrepaWatchFaceUploader(
                 binBytes = binBytes,
                 expectedCrc = expectedCrc,
                 currentMtu = currentMtu,
+                forceWrap0xFe = false,
                 sendBleCommand = sendBleCommand,
                 writeMediaBytes = writeMediaBytes
             )
+
+            // Retry with Da Fit `com.crrepa.n0.i` 0xFE header wrapper if watch rejected raw V2 chunk 0
+            if (!uploaded && lastBle0x6EAbortedAtZero) {
+                logger.ble("WatchFaceUploader", "Retrying BLE 0x6E with com.crrepa.n0.i 0xFE header framing...")
+                uploaded = uploadViaBle0x6E(
+                    binBytes = binBytes,
+                    expectedCrc = expectedCrc,
+                    currentMtu = currentMtu,
+                    forceWrap0xFe = true,
+                    sendBleCommand = sendBleCommand,
+                    writeMediaBytes = writeMediaBytes
+                )
+            }
 
             // 4. Fallback: Classic BT SPP + 0xB7 (Da Fit `com.crrepa.n0.d` / `p082e5.a`) only if 0x6E did not complete
             if (!uploaded && !lastBle0x6EGotAck) {
@@ -289,10 +307,12 @@ class CrrepaWatchFaceUploader(
         binBytes: ByteArray,
         expectedCrc: Int,
         currentMtu: Int,
+        forceWrap0xFe: Boolean,
         sendBleCommand: suspend (String, ByteArray?) -> CommandResult,
         writeMediaBytes: suspend (ByteArray) -> Boolean
     ): Boolean {
         lastBle0x6EGotAck = false
+        lastBle0x6EAbortedAtZero = false
         val sizePayload = byteArrayOf(
             ((binBytes.size ushr 24) and 0xFF).toByte(),
             ((binBytes.size ushr 16) and 0xFF).toByte(),
@@ -306,8 +326,12 @@ class CrrepaWatchFaceUploader(
             return false
         }
 
-        val hasLargeMtu = currentMtu > 23
-        val chunkSize = if (hasLargeMtu) ((currentMtu - 3) and 3.inv()).coerceIn(20, 256) else 256
+        val hasLargeMtu = currentMtu > 23 && !forceWrap0xFe
+        val chunkSize = when {
+            forceWrap0xFe -> ((currentMtu - 7) and 3.inv()).coerceIn(20, 240)
+            currentMtu > 23 -> ((currentMtu - 3) and 3.inv()).coerceIn(20, 256)
+            else -> 256
+        }
         val totalChunks = (binBytes.size / chunkSize) + 1
         var event = withTimeoutOrNull(6000L) { firstDef.await() } ?: run {
             pendingFileEventDeferred = null
@@ -315,8 +339,12 @@ class CrrepaWatchFaceUploader(
             return false
         }
         lastBle0x6EGotAck = true
-        logger.ble("WatchFaceUploader", "BLE 0x6E started: chunkSize=$chunkSize totalChunks=$totalChunks firstOffset=${event.offset}")
+        logger.ble(
+            "WatchFaceUploader",
+            "BLE 0x6E started: wrap0xFE=$forceWrap0xFe chunkSize=$chunkSize totalChunks=$totalChunks firstOffset=${event.offset}"
+        )
 
+        var chunksSent = 0
         while (!event.isComplete) {
             val start = event.offset * chunkSize
             if (start < 0 || start >= binBytes.size) {
@@ -326,15 +354,21 @@ class CrrepaWatchFaceUploader(
             val end = minOf(start + chunkSize, binBytes.size)
             val rawChunk = binBytes.copyOfRange(start, end)
             val wrapped = CrrepaWatchFaceEncoder.wrapBleChunk(rawChunk, chunkSize, hasLargeMtu)
+            if (chunksSent == 0) {
+                val headHex = wrapped.take(16).joinToString(" ") { "%02X".format(it) }
+                logger.ble("WatchFaceUploader", "TX FEE6 chunk0 (${wrapped.size}B): $headHex")
+            } else {
+                // Da Fit `p071d5.a.f76893c = 15L` pacing between subsequent FEE6 chunks
+                delay(15L)
+            }
             val nextDef = CompletableDeferred<CrrepaFileTransEvent>()
             pendingFileEventDeferred = nextDef
-            // Da Fit `p071d5.a.f76893c = 15L` pacing between FEE6 chunks
-            delay(15L)
             if (!writeMediaBytes(wrapped)) {
                 pendingFileEventDeferred = null
                 logger.warn("WatchFaceUploader", "BLE 0x6E FEE6 write failed at offset=${event.offset}")
                 return false
             }
+            chunksSent++
             val pct = (15 + ((event.offset * 80) / totalChunks.coerceAtLeast(1))).coerceIn(15, 95)
             _state.value = WatchFaceUploadState(
                 stage = WatchFaceUploadStage.UPLOADING,
@@ -350,7 +384,13 @@ class CrrepaWatchFaceUploader(
         }
         pendingFileEventDeferred = null
         val crcMatch = event.crc16 == expectedCrc
-        logger.ble("WatchFaceUploader", "BLE 0x6E CRC16 watch=0x${event.crc16.toString(16)} local=0x${expectedCrc.toString(16)} match=$crcMatch")
+        if (!crcMatch && chunksSent <= 1 && event.crc16 == 0) {
+            lastBle0x6EAbortedAtZero = true
+        }
+        logger.ble(
+            "WatchFaceUploader",
+            "BLE 0x6E done: wrap0xFE=$forceWrap0xFe chunksSent=$chunksSent watchCrc=0x${event.crc16.toString(16)} localCrc=0x${expectedCrc.toString(16)} match=$crcMatch"
+        )
         return crcMatch
     }
 }

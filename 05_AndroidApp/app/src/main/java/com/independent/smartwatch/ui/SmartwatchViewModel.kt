@@ -27,7 +27,9 @@ import java.nio.ByteOrder
 import java.nio.charset.StandardCharsets
 
 class SmartwatchViewModel(application: Application) : AndroidViewModel(application) {
-    val logger = DiagnosticLogger()
+    val logger = DiagnosticLogger().also {
+        it.attachLogFile(java.io.File(application.filesDir, "watch_diag.log"))
+    }
     val prefs = AppPreferences(application)
     private val scanner = BleScanner(application, logger)
     private val protocol = CrrepaFrameProtocol()
@@ -197,7 +199,7 @@ class SmartwatchViewModel(application: Application) : AndroidViewModel(applicati
                 return@launch
             }
             _actionBanner.value = "Uploading '$label' to FireBoltt 039..."
-            val uploaded = repository.uploadWatchFace(bitmap, timePosition)
+            val uploaded = repository.uploadWatchFace(bitmap, timePosition, getApplication<Application>().filesDir)
             _actionBanner.value = if (uploaded) {
                 "Uploaded & applied '$label' (clock ${if (timePosition == 0) "Top" else "Bottom"})!"
             } else {

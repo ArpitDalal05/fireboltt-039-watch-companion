@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -29,6 +30,18 @@ class DiagnosticLogger {
     val rawPacketLoggingEnabled: StateFlow<Boolean> = _rawPacketLoggingEnabled.asStateFlow()
 
     private val timeFormat = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
+    @Volatile
+    private var logFile: File? = null
+
+    fun attachLogFile(file: File) {
+        logFile = file
+        runCatching {
+            file.parentFile?.mkdirs()
+            if (file.exists() && file.length() > 256_000L) {
+                file.writeText("")
+            }
+        }
+    }
 
     fun setRawPacketLogging(enabled: Boolean) {
         _rawPacketLoggingEnabled.value = enabled
@@ -57,6 +70,13 @@ class DiagnosticLogger {
             tag = tag,
             message = message
         )
+        logFile?.let { file ->
+            runCatching {
+                synchronized(this) {
+                    file.appendText("${entry.timestamp} ${level.name.first()} [$tag] $message\n")
+                }
+            }
+        }
         _logs.update { current -> (current + entry).takeLast(250) }
     }
 

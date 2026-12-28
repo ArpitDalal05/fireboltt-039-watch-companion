@@ -1,7 +1,9 @@
 package com.independent.smartwatch.protocol
 
 import android.graphics.Bitmap
+import com.crrepa.ble.lzo.MiniLzoHelper
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.security.MessageDigest
 
 /**
@@ -172,19 +174,42 @@ object CrrepaWatchFaceEncoder {
     }
 
     /**
-     * Encodes main watch-face bitmap + optional thumbnail bitmap according to [compressionType].
+     * Encodes main watch-face bitmap + optional thumbnail bitmap according to [compressionType],
+     * matching Da Fit's `com.crrepa.f1.i.a(i$b)` switch table from `classes6.dex`:
+     * - `LZO (0)` -> `L4.e`: raw big-endian RGB565 -> `MiniLzoHelper().compress("wf.bin", "wf_lzo.bin")`
+     * - `RGB_LINE (2)` -> `L4.d`: line-table RLE (`[0x08, 0x21]`)
+     * - `ORIGINAL (255)` / `RGB_DEDUPLICATION (1)` -> `L4.b`: `R4.b` / `R4.c`
      */
     fun encodeWatchFace(
         mainBitmap: Bitmap,
         thumbBitmap: Bitmap?,
-        compressionType: CrrepaCompressionType
+        compressionType: CrrepaCompressionType,
+        workDir: File? = null
     ): ByteArray {
+        if (compressionType == CrrepaCompressionType.LZO && workDir != null) {
+            val rawOut = ByteArrayOutputStream()
+            rawOut.write(encodeBitmapOriginal(mainBitmap, useRle = false))
+            if (thumbBitmap != null) {
+                rawOut.write(encodeBitmapOriginal(thumbBitmap, useRle = false))
+            }
+            val wfDir = File(workDir, "crrepa_wf").apply { mkdirs() }
+            val rawFile = File(wfDir, "wf.bin")
+            val lzoFile = File(wfDir, "wf_lzo.bin")
+            if (lzoFile.exists()) lzoFile.delete()
+            rawFile.writeBytes(rawOut.toByteArray())
+            val rc = MiniLzoHelper().compress(rawFile.absolutePath, lzoFile.absolutePath)
+            if (lzoFile.exists() && lzoFile.length() > 0L) {
+                return lzoFile.readBytes()
+            }
+            throw IllegalStateException("MiniLzoHelper.compress failed (rc=$rc)")
+        }
+
         val out = ByteArrayOutputStream()
         val encodeOne: (Bitmap) -> ByteArray = { bmp ->
             when (compressionType) {
-                CrrepaCompressionType.LZO -> encodeBitmapLineRle(bmp)
+                CrrepaCompressionType.RGB_LINE -> encodeBitmapLineRle(bmp)
                 CrrepaCompressionType.RGB_DEDUPLICATION,
-                CrrepaCompressionType.ORIGINAL -> encodeBitmapOriginal(bmp, useRle = true)
+                CrrepaCompressionType.ORIGINAL -> encodeBitmapOriginal(bmp, useRle = false)
                 else -> encodeBitmapOriginal(bmp, useRle = false)
             }
         }

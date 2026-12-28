@@ -328,13 +328,14 @@ class ConnectionRepository(
         }
     }
 
-    suspend fun uploadWatchFace(bitmap: Bitmap, timePosition: Int): Boolean {
+    suspend fun uploadWatchFace(bitmap: Bitmap, timePosition: Int, workDir: java.io.File? = null): Boolean {
         return watchFaceUploader.uploadWatchFace(
             sourceBitmap = bitmap,
             timePosition = timePosition,
             classicBtMac = classicBtMac,
             bleMac = _selectedWatch.value?.address,
             currentMtu = gattManager.currentChunkSize + 3,
+            workDir = workDir,
             sendBleCommand = { cmdId, payload -> sendCommand(cmdId, payload) },
             writeMediaBytes = { bytes -> gattManager.writeCrrepaMediaBytes(bytes) }
         )
