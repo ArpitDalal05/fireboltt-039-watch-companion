@@ -387,9 +387,12 @@ class CrrepaWatchFaceUploader(
         if (!crcMatch && chunksSent <= 1 && event.crc16 == 0) {
             lastBle0x6EAbortedAtZero = true
         }
+        // Da Fit `com.crrepa.n0.b.b(boolean)`: confirm CRC result with 0x6E [0,0,0,0] (OK) or [FF,FF,FF,FF] (fail)
+        val confirmPayload = if (crcMatch) byteArrayOf(0, 0, 0, 0) else byteArrayOf(-1, -1, -1, -1)
+        sendBleCommand("WATCH_FACE_BLE_TRANSFER", confirmPayload)
         logger.ble(
             "WatchFaceUploader",
-            "BLE 0x6E done: wrap0xFE=$forceWrap0xFe chunksSent=$chunksSent watchCrc=0x${event.crc16.toString(16)} localCrc=0x${expectedCrc.toString(16)} match=$crcMatch"
+            "BLE 0x6E done: wrap0xFE=$forceWrap0xFe chunksSent=$chunksSent watchCrc=0x${event.crc16.toString(16)} localCrc=0x${expectedCrc.toString(16)} match=$crcMatch (confirm sent)"
         )
         return crcMatch
     }
