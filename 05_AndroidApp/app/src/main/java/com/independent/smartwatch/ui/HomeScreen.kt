@@ -16,14 +16,21 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -75,6 +82,7 @@ fun HomeScreen(
     stepGoal: Int,
     targetWeightKg: Float,
     currentWeightKg: Float,
+    onLogWeight: (weightKg: Float, notes: String) -> Unit = { _, _ -> },
     onOpenRecords: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenInsights: () -> Unit,
@@ -85,6 +93,7 @@ fun HomeScreen(
 ) {
     var dayOffset by rememberSaveable { mutableIntStateOf(0) }
     var waterLiters by rememberSaveable { mutableFloatStateOf(0.0f) }
+    var showWeightDialog by remember { mutableStateOf(false) }
 
     val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, dayOffset) }
     val dateLabel = SimpleDateFormat("EEE, d MMM yyyy", Locale.US).format(cal.time)
@@ -384,12 +393,23 @@ fun HomeScreen(
                         }
                     }
 
-                    WarmCard(modifier = Modifier.weight(1f), contentPadding = AppTokens.Space12) {
+                    WarmCard(
+                        modifier = Modifier.weight(1f),
+                        contentPadding = AppTokens.Space12,
+                        onClick = { showWeightDialog = true }
+                    ) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                TintedIconBox(WatchIconKind.WEIGHT, AppTokens.TintGreen, AppTokens.SemanticSuccess, 34.dp, 17.dp)
-                                Spacer(Modifier.width(8.dp))
-                                Text("Weight", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = AppTokens.TextPrimary)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    TintedIconBox(WatchIconKind.WEIGHT, AppTokens.TintGreen, AppTokens.SemanticSuccess, 34.dp, 17.dp)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Weight", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = AppTokens.TextPrimary)
+                                }
+                                Text("+ Log", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = AppTokens.Primary)
                             }
                             Text(
                                 String.format(Locale.US, "%.1f kg", currentWeightKg),
@@ -554,5 +574,50 @@ fun HomeScreen(
                 Spacer(Modifier.height(AppTokens.Space16))
             }
         }
+    }
+
+    if (showWeightDialog) {
+        var weightInput by remember { mutableStateOf(String.format(Locale.US, "%.1f", currentWeightKg)) }
+        var weightNote by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { showWeightDialog = false },
+            containerColor = AppTokens.SurfaceCard,
+            title = { Text("Log Weight", fontWeight = FontWeight.Bold, color = AppTokens.TextPrimary) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = weightInput,
+                        onValueChange = { weightInput = it },
+                        label = { Text("Weight (kg)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = weightNote,
+                        onValueChange = { weightNote = it },
+                        label = { Text("Note (optional)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val parsed = weightInput.trim().toFloatOrNull()
+                    if (parsed != null && parsed in 20f..300f) {
+                        onLogWeight(parsed, weightNote.trim())
+                        showWeightDialog = false
+                    }
+                }) {
+                    Text("Save", color = AppTokens.Primary, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showWeightDialog = false }) {
+                    Text("Cancel", color = AppTokens.TextSecondary)
+                }
+            }
+        )
     }
 }

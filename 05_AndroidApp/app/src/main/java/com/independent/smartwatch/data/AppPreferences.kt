@@ -60,6 +60,14 @@ class AppPreferences(context: Context) {
     private val _targetWeightKg = MutableStateFlow(prefs.getFloat("target_weight_kg", 62.0f))
     val targetWeightKg: StateFlow<Float> = _targetWeightKg.asStateFlow()
 
+    private val _currentWeightKg = MutableStateFlow(prefs.getFloat("current_weight_kg", 64.0f))
+    val currentWeightKg: StateFlow<Float> = _currentWeightKg.asStateFlow()
+
+    private val _selectedContactNumbers = MutableStateFlow(
+        prefs.getStringSet("selected_contact_numbers", emptySet())?.toSet().orEmpty()
+    )
+    val selectedContactNumbers: StateFlow<Set<String>> = _selectedContactNumbers.asStateFlow()
+
     fun setThemeMode(mode: AppThemeMode) {
         prefs.edit().putString("theme_mode", mode.id).apply()
         _themeMode.value = mode
@@ -103,6 +111,17 @@ class AppPreferences(context: Context) {
     fun setSelectedWatchFace(index: Int) {
         prefs.edit().putInt("selected_watch_face", index).apply()
         _selectedWatchFace.value = index
+    }
+
+    fun setCurrentWeightKg(weightKg: Float) {
+        prefs.edit().putFloat("current_weight_kg", weightKg).apply()
+        _currentWeightKg.value = weightKg
+    }
+
+    fun setSelectedContactNumbers(numbers: Set<String>) {
+        val capped = numbers.take(10).toSet()
+        prefs.edit().putStringSet("selected_contact_numbers", capped).apply()
+        _selectedContactNumbers.value = capped
     }
 
     fun setAllGoals(

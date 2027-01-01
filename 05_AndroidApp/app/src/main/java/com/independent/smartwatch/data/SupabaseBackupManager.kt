@@ -7,8 +7,11 @@ import android.net.NetworkCapabilities
 import com.independent.smartwatch.data.db.BatteryReadingEntity
 import com.independent.smartwatch.data.db.BloodPressureReadingEntity
 import com.independent.smartwatch.data.db.HeartRateEntity
+import com.independent.smartwatch.data.db.NutritionLogEntity
+import com.independent.smartwatch.data.db.SleepReadingEntity
 import com.independent.smartwatch.data.db.SpO2ReadingEntity
 import com.independent.smartwatch.data.db.StepReadingEntity
+import com.independent.smartwatch.data.db.WeightReadingEntity
 import com.independent.smartwatch.data.db.WorkoutLogEntity
 import com.independent.smartwatch.diag.DiagnosticLogger
 import kotlinx.coroutines.CoroutineScope
@@ -100,7 +103,10 @@ class SupabaseBackupManager(
         heartRates: List<HeartRateEntity>,
         spo2s: List<SpO2ReadingEntity>,
         bps: List<BloodPressureReadingEntity>,
-        batteries: List<BatteryReadingEntity>
+        batteries: List<BatteryReadingEntity>,
+        nutrition: List<NutritionLogEntity> = emptyList(),
+        sleep: List<SleepReadingEntity> = emptyList(),
+        weights: List<WeightReadingEntity> = emptyList()
     ) {
         if (!isConfigured()) {
             _status.value = "Local DB active (add Supabase key to backup)"
@@ -201,6 +207,56 @@ class SupabaseBackupManager(
                     }
                 }
                 allOk = postUpsert("battery_readings", arr) && allOk
+            }
+            if (nutrition.isNotEmpty()) {
+                val arr = JSONArray().apply {
+                    nutrition.forEach { n ->
+                        put(JSONObject().apply {
+                            put("local_key", n.localKey)
+                            put("meal_name", n.mealName)
+                            put("meal_type", n.mealType)
+                            put("calories_kcal", n.caloriesKcal)
+                            put("protein_g", n.proteinG)
+                            put("carbs_g", n.carbsG)
+                            put("fat_g", n.fatG)
+                            put("fiber_g", n.fiberG)
+                            put("serving_size", n.servingSize)
+                            put("notes", n.notes)
+                            put("timestamp_ms", n.timestampMs)
+                        })
+                    }
+                }
+                allOk = postUpsert("nutrition_logs", arr) && allOk
+            }
+            if (sleep.isNotEmpty()) {
+                val arr = JSONArray().apply {
+                    sleep.forEach { s ->
+                        put(JSONObject().apply {
+                            put("session_id", s.sessionId)
+                            put("device_address", s.deviceAddress)
+                            put("sober_minutes", s.soberMinutes)
+                            put("light_minutes", s.lightMinutes)
+                            put("deep_minutes", s.deepMinutes)
+                            put("rem_minutes", s.remMinutes)
+                            put("total_minutes", s.totalMinutes)
+                            put("timestamp_ms", s.timestampMs)
+                        })
+                    }
+                }
+                allOk = postUpsert("sleep_readings", arr) && allOk
+            }
+            if (weights.isNotEmpty()) {
+                val arr = JSONArray().apply {
+                    weights.forEach { w ->
+                        put(JSONObject().apply {
+                            put("local_key", w.localKey)
+                            put("weight_kg", w.weightKg)
+                            put("notes", w.notes)
+                            put("timestamp_ms", w.timestampMs)
+                        })
+                    }
+                }
+                allOk = postUpsert("weight_readings", arr) && allOk
             }
 
             if (allOk) {

@@ -66,3 +66,42 @@ alter table public.heart_rate_readings enable row level security;
 alter table public.spo2_readings enable row level security;
 alter table public.blood_pressure_readings enable row level security;
 alter table public.battery_readings enable row level security;
+
+create table if not exists public.nutrition_logs (
+  local_key text primary key,
+  meal_name text not null,
+  meal_type text not null default 'Meal',
+  calories_kcal integer not null default 0,
+  protein_g double precision not null default 0,
+  carbs_g double precision not null default 0,
+  fat_g double precision not null default 0,
+  fiber_g double precision not null default 0,
+  serving_size text not null default '1 serving',
+  notes text not null default '',
+  timestamp_ms bigint not null,
+  synced_at timestamptz not null default now()
+);
+
+create table if not exists public.sleep_readings (
+  session_id text primary key,
+  device_address text not null,
+  sober_minutes integer not null default 0,
+  light_minutes integer not null default 0,
+  deep_minutes integer not null default 0,
+  rem_minutes integer not null default 0,
+  total_minutes integer not null default 0,
+  timestamp_ms bigint not null,
+  synced_at timestamptz not null default now()
+);
+
+create table if not exists public.weight_readings (
+  local_key text primary key,
+  weight_kg double precision not null,
+  notes text not null default '',
+  timestamp_ms bigint not null,
+  synced_at timestamptz not null default now()
+);
+
+alter table public.nutrition_logs enable row level security;
+alter table public.sleep_readings enable row level security;
+alter table public.weight_readings enable row level security;

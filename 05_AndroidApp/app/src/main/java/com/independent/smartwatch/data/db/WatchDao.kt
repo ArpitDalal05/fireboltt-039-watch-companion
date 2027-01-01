@@ -55,4 +55,22 @@ interface WatchDao {
 
     @Query("SELECT * FROM workout_logs ORDER BY timestampMs DESC LIMIT 500")
     fun observeWorkoutLogs(): Flow<List<WorkoutLogEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertNutritionLog(log: NutritionLogEntity): Long
+
+    @Query("SELECT * FROM nutrition_logs ORDER BY timestampMs DESC LIMIT 500")
+    fun observeNutritionLogs(): Flow<List<NutritionLogEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertSleepReading(reading: SleepReadingEntity): Long
+
+    @Query("SELECT * FROM sleep_readings ORDER BY timestampMs DESC LIMIT 365")
+    fun observeSleepReadings(): Flow<List<SleepReadingEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertWeightReading(reading: WeightReadingEntity): Long
+
+    @Query("SELECT * FROM weight_readings ORDER BY timestampMs DESC LIMIT 365")
+    fun observeWeightReadings(): Flow<List<WeightReadingEntity>>
 }

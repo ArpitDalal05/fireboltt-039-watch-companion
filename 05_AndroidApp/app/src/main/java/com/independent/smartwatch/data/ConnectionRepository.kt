@@ -13,10 +13,13 @@ import com.independent.smartwatch.data.db.BatteryReadingEntity
 import com.independent.smartwatch.data.db.BloodPressureReadingEntity
 import com.independent.smartwatch.data.db.DeviceEntity
 import com.independent.smartwatch.data.db.HeartRateEntity
+import com.independent.smartwatch.data.db.NutritionLogEntity
+import com.independent.smartwatch.data.db.SleepReadingEntity
 import com.independent.smartwatch.data.db.SpO2ReadingEntity
 import com.independent.smartwatch.data.db.StepReadingEntity
 import com.independent.smartwatch.data.db.SyncRecordEntity
 import com.independent.smartwatch.data.db.WatchDao
+import com.independent.smartwatch.data.db.WeightReadingEntity
 import com.independent.smartwatch.data.db.WorkoutLogEntity
 import com.independent.smartwatch.diag.DiagnosticLogger
 import com.independent.smartwatch.health.HealthMeasurementAggregator
@@ -110,6 +113,9 @@ class ConnectionRepository(
     val stepHistory: Flow<List<StepReadingEntity>> = dao.observeStepReadings()
     val syncRecords: Flow<List<SyncRecordEntity>> = dao.observeSyncRecords()
     val workoutLogs: Flow<List<WorkoutLogEntity>> = dao.observeWorkoutLogs()
+    val nutritionLogs: Flow<List<NutritionLogEntity>> = dao.observeNutritionLogs()
+    val sleepHistory: Flow<List<SleepReadingEntity>> = dao.observeSleepReadings()
+    val weightHistory: Flow<List<WeightReadingEntity>> = dao.observeWeightReadings()
 
     private val _cameraShutterTrigger = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
     val cameraShutterTrigger: SharedFlow<Unit> = _cameraShutterTrigger.asSharedFlow()
@@ -365,6 +371,51 @@ class ConnectionRepository(
                     distanceMeters = distanceMeters,
                     caloriesKcal = caloriesKcal,
                     timestampMs = System.currentTimeMillis()
+                )
+            )
+        }
+    }
+
+    fun logWeight(weightKg: Double, notes: String = "") {
+        scope.launch {
+            val now = System.currentTimeMillis()
+            dao.insertWeightReading(
+                WeightReadingEntity(
+                    localKey = "weight_$now",
+                    weightKg = weightKg,
+                    notes = notes,
+                    timestampMs = now
+                )
+            )
+        }
+    }
+
+    fun logNutrition(
+        mealName: String,
+        mealType: String,
+        caloriesKcal: Int,
+        proteinG: Double = 0.0,
+        carbsG: Double = 0.0,
+        fatG: Double = 0.0,
+        fiberG: Double = 0.0,
+        servingSize: String = "1 serving",
+        notes: String = ""
+    ) {
+        scope.launch {
+            val now = System.currentTimeMillis()
+            dao.insertNutritionLog(
+                NutritionLogEntity(
+                    localKey = "meal_${now}_${mealName.hashCode()}",
+                    mealName = mealName,
+                    mealType = mealType,
+                    caloriesKcal = caloriesKcal,
+                    proteinG = proteinG,
+                    carbsG = carbsG,
+                    fatG = fatG,
+                    fiberG = fiberG,
+                    servingSize = servingSize,
+                    notes = notes,
+                    timestampMs = now
                 )
             )
         }

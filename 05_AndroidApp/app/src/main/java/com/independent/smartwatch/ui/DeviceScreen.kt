@@ -30,7 +30,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -93,6 +96,7 @@ fun DeviceScreen(
     onSetAlarm: (id: Int, enabled: Boolean, hour: Int, minute: Int) -> Unit,
     onOpenCameraShutter: () -> Unit,
     onSyncAllContacts: (List<Pair<String, String>>) -> Unit,
+    savedContactNumbers: Set<String> = emptySet(),
     onSelectWatchFace: (index: Int, label: String, timePosition: Int) -> Unit,
     onOpenNotifications: () -> Unit,
     modifier: Modifier = Modifier
@@ -637,14 +641,34 @@ fun DeviceScreen(
             )
         }
         DeviceModal.CONTACT -> {
+            var contactQuery by remember { mutableStateOf("") }
+            var selectedNums by remember(phoneContacts, savedContactNumbers) {
+                mutableStateOf(
+                    if (savedContactNumbers.isNotEmpty()) {
+                        savedContactNumbers.filter { num -> phoneContacts.any { it.second == num } }.take(10).toSet()
+                    } else {
+                        phoneContacts.take(10).map { it.second }.toSet()
+                    }
+                )
+            }
+            val filtered = remember(phoneContacts, contactQuery) {
+                val q = contactQuery.trim().lowercase(Locale.US)
+                if (q.isEmpty()) phoneContacts
+                else phoneContacts.filter { (n, num) -> n.lowercase(Locale.US).contains(q) || num.contains(q) }
+            }
             AlertDialog(
                 onDismissRequest = { modal = DeviceModal.NONE },
                 containerColor = AppTokens.SurfaceCard,
-                title = { Text("Phone Contacts (${phoneContacts.size})", fontWeight = FontWeight.Bold, color = AppTokens.TextPrimary) },
+                title = {
+                    Column {
+                        Text("Watch Contacts (${selectedNums.size}/10)", fontWeight = FontWeight.Bold, color = AppTokens.TextPrimary)
+                        Text("FireBoltt 039 stores up to 10 contacts", fontSize = 11.sp, color = AppTokens.TextSecondary)
+                    }
+                },
                 text = {
                     if (!hasContactsPerm) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Allow Contacts permission to sync phone contacts and place calls.", color = AppTokens.TextSecondary)
+                            Text("Allow Contacts permission to pick up to 10 contacts for your watch.", color = AppTokens.TextSecondary)
                             PrimaryPinkButton(
                                 text = "Grant Contacts Permission",
                                 onClick = { contactsPermLauncher.launch(Manifest.permission.READ_CONTACTS) }
@@ -653,26 +677,51 @@ fun DeviceScreen(
                     } else if (phoneContacts.isEmpty()) {
                         Text("No contacts found on phone.", color = AppTokens.TextSecondary)
                     } else {
-                        LazyColumn(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(max = 260.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            items(phoneContacts) { (name, num) ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(name, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = AppTokens.TextPrimary)
-                                        Text(num, fontSize = 11.sp, color = AppTokens.TextSecondary)
-                                    }
-                                    TextButton(onClick = {
-                                        context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$num")))
-                                    }) {
-                                        Text("Call", color = AppTokens.SemanticSuccess, fontWeight = FontWeight.Bold)
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(
+                                value = contactQuery,
+                                onValueChange = { contactQuery = it },
+                                label = { Text("Search contacts") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            LazyColumn(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = 260.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                items(filtered) { (name, num) ->
+                                    val checked = selectedNums.contains(num)
+                                    val canCheck = checked || selectedNums.size < 10
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable(enabled = canCheck) {
+                                                selectedNums = if (checked) selectedNums - num else selectedNums + num
+                                            }
+                                            .padding(vertical = 2.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Checkbox(
+                                            checked = checked,
+                                            enabled = canCheck,
+                                            onCheckedChange = { isChecked ->
+                                                selectedNums = if (isChecked && selectedNums.size < 10) selectedNums + num
+                                                else selectedNums - num
+                                            },
+                                            colors = CheckboxDefaults.colors(checkedColor = AppTokens.Primary)
+                                        )
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(name, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = if (canCheck) AppTokens.TextPrimary else AppTokens.TextSecondary, maxLines = 1)
+                                            Text(num, fontSize = 11.sp, color = AppTokens.TextSecondary, maxLines = 1)
+                                        }
+                                        TextButton(onClick = {
+                                            context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$num")))
+                                        }) {
+                                            Text("Call", color = AppTokens.SemanticSuccess, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        }
                                     }
                                 }
                             }
@@ -681,10 +730,16 @@ fun DeviceScreen(
                 },
                 confirmButton = {
                     if (hasContactsPerm && phoneContacts.isNotEmpty()) {
-                        TextButton(onClick = {
-                            onSyncAllContacts(phoneContacts)
-                            modal = DeviceModal.NONE
-                        }) { Text("Sync All to Watch", color = AppTokens.Primary, fontWeight = FontWeight.Bold) }
+                        TextButton(
+                            enabled = selectedNums.isNotEmpty(),
+                            onClick = {
+                                val chosen = phoneContacts.filter { selectedNums.contains(it.second) }.take(10)
+                                onSyncAllContacts(chosen)
+                                modal = DeviceModal.NONE
+                            }
+                        ) {
+                            Text("Sync ${selectedNums.size}/10 to Watch", color = AppTokens.Primary, fontWeight = FontWeight.Bold)
+                        }
                     }
                 },
                 dismissButton = {

@@ -103,6 +103,8 @@ class MainActivity : ComponentActivity() {
                 val actionBanner by vm.actionBanner.collectAsStateWithLifecycle()
                 val watchFaceUploadState by vm.watchFaceUploadState.collectAsStateWithLifecycle()
                 val backupStatus by vm.backupStatus.collectAsStateWithLifecycle()
+                val currentWeightKg by vm.prefs.currentWeightKg.collectAsStateWithLifecycle()
+                val savedContactNumbers by vm.prefs.selectedContactNumbers.collectAsStateWithLifecycle()
 
                 val stepGoal by vm.prefs.stepGoal.collectAsStateWithLifecycle()
                 val distanceGoalKm by vm.prefs.distanceGoalKm.collectAsStateWithLifecycle()
@@ -185,7 +187,8 @@ class MainActivity : ComponentActivity() {
                                 heartRateHistory = hrHistory,
                                 stepGoal = stepGoal,
                                 targetWeightKg = targetWeightKg,
-                                currentWeightKg = 64.0f,
+                                currentWeightKg = currentWeightKg,
+                                onLogWeight = vm::logWeight,
                                 onOpenRecords = { subScreen = "records" },
                                 onOpenSettings = { subScreen = "settings" },
                                 onOpenInsights = { selectedTab = 3 },
@@ -230,6 +233,7 @@ class MainActivity : ComponentActivity() {
                                     subScreen = "camera"
                                 },
                                 onSyncAllContacts = vm::syncAllContacts,
+                                savedContactNumbers = savedContactNumbers,
                                 onSelectWatchFace = vm::selectWatchFace,
                                 onOpenNotifications = { subScreen = "notifications" },
                                 modifier = Modifier.padding(padding)

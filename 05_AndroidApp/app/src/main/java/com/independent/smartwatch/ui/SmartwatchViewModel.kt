@@ -70,7 +70,10 @@ class SmartwatchViewModel(application: Application) : AndroidViewModel(applicati
                 heartRates = repository.heartRateHistory.firstOrNull().orEmpty(),
                 spo2s = repository.spo2History.firstOrNull().orEmpty(),
                 bps = repository.bloodPressureHistory.firstOrNull().orEmpty(),
-                batteries = repository.batteryHistory.firstOrNull().orEmpty()
+                batteries = repository.batteryHistory.firstOrNull().orEmpty(),
+                nutrition = repository.nutritionLogs.firstOrNull().orEmpty(),
+                sleep = repository.sleepHistory.firstOrNull().orEmpty(),
+                weights = repository.weightHistory.firstOrNull().orEmpty()
             )
         }
     }
@@ -182,7 +185,17 @@ class SmartwatchViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    fun logWeight(weightKg: Float, notes: String = "") {
+        val clamped = weightKg.coerceIn(20f, 300f)
+        prefs.setCurrentWeightKg(clamped)
+        repository.logWeight(clamped.toDouble(), notes)
+        triggerAutoBackup()
+        _actionBanner.value = String.format(java.util.Locale.US, "Logged weight: %.1f kg", clamped)
+    }
+
     fun syncAllContacts(contacts: List<Pair<String, String>>) {
+        val selected = contacts.take(10)
+        prefs.setSelectedContactNumbers(selected.map { it.second }.toSet())
         viewModelScope.launch {
             val clearRes = repository.sendCommand("CLEAR_CONTACTS", byteArrayOf(0x00))
             if (clearRes is CommandResult.Failed) {
@@ -190,7 +203,7 @@ class SmartwatchViewModel(application: Application) : AndroidViewModel(applicati
                 return@launch
             }
             var synced = 0
-            contacts.take(8).forEachIndexed { idx, (name, number) ->
+            selected.forEachIndexed { idx, (name, number) ->
                 val nameBytes = name.toByteArray(StandardCharsets.UTF_8).copyOf(20)
                 val numBytes = number.toByteArray(StandardCharsets.UTF_8).copyOf(20)
                 val payload = ByteBuffer.allocate(49).order(ByteOrder.BIG_ENDIAN).apply {
