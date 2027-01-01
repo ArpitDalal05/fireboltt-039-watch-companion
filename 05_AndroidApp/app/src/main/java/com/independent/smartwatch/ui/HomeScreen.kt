@@ -43,8 +43,10 @@ import com.independent.smartwatch.ble.ConnectionState
 import com.independent.smartwatch.ble.DiscoveredWatch
 import com.independent.smartwatch.data.db.BloodPressureReadingEntity
 import com.independent.smartwatch.data.db.HeartRateEntity
+import com.independent.smartwatch.data.db.SleepReadingEntity
 import com.independent.smartwatch.data.db.SpO2ReadingEntity
 import com.independent.smartwatch.data.db.StepReadingEntity
+import com.independent.smartwatch.data.db.WeightReadingEntity
 import com.independent.smartwatch.protocol.HeartRateMeasurement
 import com.independent.smartwatch.protocol.StepMeasurement
 import com.independent.smartwatch.ui.components.CircularGoalRing
@@ -79,6 +81,10 @@ fun HomeScreen(
     latestSteps: StepMeasurement?,
     stepHistory: List<StepReadingEntity>,
     heartRateHistory: List<HeartRateEntity>,
+    spo2History: List<SpO2ReadingEntity> = emptyList(),
+    bloodPressureHistory: List<BloodPressureReadingEntity> = emptyList(),
+    sleepHistory: List<SleepReadingEntity> = emptyList(),
+    weightHistory: List<WeightReadingEntity> = emptyList(),
     stepGoal: Int,
     targetWeightKg: Float,
     currentWeightKg: Float,
@@ -97,13 +103,45 @@ fun HomeScreen(
 
     val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, dayOffset) }
     val dateLabel = SimpleDateFormat("EEE, d MMM yyyy", Locale.US).format(cal.time)
+    val dayKeyFmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    val selectedDayKey = dayKeyFmt.format(cal.time)
+    val todayDayKey = dayKeyFmt.format(Date())
     val timeFmt = SimpleDateFormat("h:mm a", Locale.US)
 
-    val hrSamples = heartRateHistory.take(12).reversed().map { it.bpm.toFloat() }
-    val minHr = heartRateHistory.minOfOrNull { it.bpm }
-    val maxHr = heartRateHistory.maxOfOrNull { it.bpm }
+    // Filter real Room records by selected calendar day
+    val dayStepsRecords = stepHistory.filter { dayKeyFmt.format(Date(it.timestampMs)) == selectedDayKey }
+    val dayBestStep = dayStepsRecords.maxByOrNull { it.steps }
+    val displaySteps = if (dayOffset == 0 && latestSteps != null && (dayBestStep == null || latestSteps.steps >= dayBestStep.steps)) {
+        latestSteps
+    } else {
+        dayBestStep?.let { StepMeasurement(it.steps, it.distanceMeters, it.caloriesKcal) }
+    }
 
-    val stepCount = latestSteps?.steps
+    val dayHrRecords = heartRateHistory.filter { dayKeyFmt.format(Date(it.timestampMs)) == selectedDayKey }
+    val hrSamples = dayHrRecords.take(12).reversed().map { it.bpm.toFloat() }
+    val minHr = dayHrRecords.minOfOrNull { it.bpm }
+    val maxHr = dayHrRecords.maxOfOrNull { it.bpm }
+    val displayHrBpm = if (dayOffset == 0) latestHeartRate?.bpm ?: dayHrRecords.firstOrNull()?.bpm else dayHrRecords.firstOrNull()?.bpm
+    val displayHrTs = if (dayOffset == 0) latestHeartRateUpdatedAtMs ?: dayHrRecords.firstOrNull()?.timestampMs else dayHrRecords.firstOrNull()?.timestampMs
+
+    val displaySpo2 = if (dayOffset == 0 && selectedDayKey == todayDayKey) {
+        spo2History.firstOrNull { dayKeyFmt.format(Date(it.timestampMs)) == selectedDayKey } ?: latestSpo2?.takeIf { dayKeyFmt.format(Date(it.timestampMs)) == selectedDayKey }
+    } else {
+        spo2History.firstOrNull { dayKeyFmt.format(Date(it.timestampMs)) == selectedDayKey }
+    }
+
+    val displayBp = if (dayOffset == 0 && selectedDayKey == todayDayKey) {
+        bloodPressureHistory.firstOrNull { dayKeyFmt.format(Date(it.timestampMs)) == selectedDayKey } ?: latestBp?.takeIf { dayKeyFmt.format(Date(it.timestampMs)) == selectedDayKey }
+    } else {
+        bloodPressureHistory.firstOrNull { dayKeyFmt.format(Date(it.timestampMs)) == selectedDayKey }
+    }
+
+    val displaySleep = sleepHistory.firstOrNull { dayKeyFmt.format(Date(it.timestampMs)) == selectedDayKey }
+    val displayWeightKg = weightHistory
+        .firstOrNull { dayKeyFmt.format(Date(it.timestampMs)) <= selectedDayKey }
+        ?.weightKg?.toFloat() ?: currentWeightKg
+
+    val stepCount = displaySteps?.steps
     val stepPct = if (stepCount != null && stepGoal > 0) (stepCount.toFloat() / stepGoal).coerceIn(0f, 1f) else null
 
     Box(
@@ -230,9 +268,9 @@ fun HomeScreen(
                             )
                         }
                         val hourlyBuckets = FloatArray(24)
-                        if (stepCount != null && stepCount > 0 && stepHistory.isNotEmpty()) {
+                        if (stepCount != null && stepCount > 0 && dayStepsRecords.isNotEmpty()) {
                             val calHour = Calendar.getInstance()
-                            stepHistory.forEach { rec ->
+                            dayStepsRecords.forEach { rec ->
                                 calHour.timeInMillis = rec.timestampMs
                                 val hr = calHour.get(Calendar.HOUR_OF_DAY).coerceIn(0, 23)
                                 hourlyBuckets[hr] = maxOf(hourlyBuckets[hr], rec.steps.toFloat())
@@ -264,12 +302,12 @@ fun HomeScreen(
                                 Text("Distance", fontSize = 12.sp, color = AppTokens.TextPrimary, fontWeight = FontWeight.Medium)
                             }
                             Text(
-                                text = latestSteps?.let { String.format(Locale.US, "%.1f km", it.distanceMeters / 1000f) } ?: "-- km",
+                                text = displaySteps?.let { String.format(Locale.US, "%.1f km", it.distanceMeters / 1000f) } ?: "-- km",
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = AppTokens.TextPrimary
                             )
-                            Text("Awaiting sync", fontSize = 10.sp, color = AppTokens.TextSecondary)
+                            Text(if (displaySteps != null) "Synced" else "No log", fontSize = 10.sp, color = AppTokens.TextSecondary)
                             MiniTrendAreaChart(samples = emptyList(), lineColor = AppTokens.Primary, height = 26.dp)
                         }
                     }
@@ -282,12 +320,12 @@ fun HomeScreen(
                                 Text("Calories", fontSize = 12.sp, color = AppTokens.TextPrimary, fontWeight = FontWeight.Medium)
                             }
                             Text(
-                                text = latestSteps?.let { "${it.caloriesKcal} kcal" } ?: "-- kcal",
+                                text = displaySteps?.let { "${it.caloriesKcal} kcal" } ?: "-- kcal",
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = AppTokens.TextPrimary
                             )
-                            Text("Awaiting sync", fontSize = 10.sp, color = AppTokens.TextSecondary)
+                            Text(if (displaySteps != null) "Synced" else "No log", fontSize = 10.sp, color = AppTokens.TextSecondary)
                             MiniTrendAreaChart(samples = emptyList(), lineColor = AppTokens.Secondary, height = 26.dp)
                         }
                     }
@@ -300,12 +338,12 @@ fun HomeScreen(
                                 Text("Sleep", fontSize = 12.sp, color = AppTokens.TextPrimary, fontWeight = FontWeight.Medium)
                             }
                             Text(
-                                text = "--",
+                                text = displaySleep?.let { "${it.totalMinutes / 60}h ${it.totalMinutes % 60}m" } ?: "--",
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = AppTokens.TextPrimary
                             )
-                            Text("Unavailable", fontSize = 10.sp, color = AppTokens.TextSecondary)
+                            Text(if (displaySleep != null) "Logged" else "Unavailable", fontSize = 10.sp, color = AppTokens.TextSecondary)
                             SleepStageBarcode(stages = emptyList())
                         }
                     }
@@ -326,14 +364,14 @@ fun HomeScreen(
                                 Text("Heart Rate", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = AppTokens.TextPrimary)
                             }
                             Text(
-                                text = latestHeartRate?.let { "${it.bpm} BPM" } ?: "-- BPM",
+                                text = displayHrBpm?.let { "$it BPM" } ?: "-- BPM",
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = AppTokens.TextPrimary
                             )
                             Text(
                                 text = if (minHr != null && maxHr != null) "Min: $minHr • Max: $maxHr"
-                                else (latestHeartRateUpdatedAtMs?.let { "Last: ${timeFmt.format(Date(it))}" } ?: "Waiting for watch"),
+                                else (displayHrTs?.let { "Last: ${timeFmt.format(Date(it))}" } ?: if (dayOffset < 0) "No log for day" else "Waiting for watch"),
                                 fontSize = 11.sp,
                                 color = AppTokens.TextSecondary
                             )
@@ -349,13 +387,13 @@ fun HomeScreen(
                                 Text("BP", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = AppTokens.TextPrimary)
                             }
                             Text(
-                                text = latestBp?.let { "${it.systolicMmHg} / ${it.diastolicMmHg} mmHg" } ?: "-- / -- mmHg",
+                                text = displayBp?.let { "${it.systolicMmHg} / ${it.diastolicMmHg} mmHg" } ?: "-- / -- mmHg",
                                 fontSize = 19.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = AppTokens.TextPrimary
                             )
                             Text(
-                                text = latestBp?.let { "Last: ${timeFmt.format(Date(it.timestampMs))}" } ?: "Tap to measure",
+                                text = displayBp?.let { "Last: ${timeFmt.format(Date(it.timestampMs))}" } ?: if (dayOffset < 0) "No log for day" else "Tap to measure",
                                 fontSize = 11.sp,
                                 color = AppTokens.TextSecondary
                             )
@@ -379,13 +417,13 @@ fun HomeScreen(
                                 Text("Blood Oxygen", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = AppTokens.TextPrimary)
                             }
                             Text(
-                                text = latestSpo2?.let { "${it.percent}%" } ?: "-- %",
+                                text = displaySpo2?.let { "${it.percent}%" } ?: "-- %",
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = AppTokens.TextPrimary
                             )
                             Text(
-                                text = latestSpo2?.let { "Last: ${timeFmt.format(Date(it.timestampMs))}" } ?: "Tap to measure",
+                                text = displaySpo2?.let { "Last: ${timeFmt.format(Date(it.timestampMs))}" } ?: if (dayOffset < 0) "No log for day" else "Tap to measure",
                                 fontSize = 11.sp,
                                 color = AppTokens.TextSecondary
                             )
@@ -412,7 +450,7 @@ fun HomeScreen(
                                 Text("+ Log", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = AppTokens.Primary)
                             }
                             Text(
-                                String.format(Locale.US, "%.1f kg", currentWeightKg),
+                                String.format(Locale.US, "%.1f kg", displayWeightKg),
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = AppTokens.TextPrimary

@@ -99,6 +99,8 @@ class MainActivity : ComponentActivity() {
                 val stepHistory by vm.repository.stepHistory.collectAsStateWithLifecycle(emptyList())
                 val syncRecords by vm.repository.syncRecords.collectAsStateWithLifecycle(emptyList())
                 val workoutLogs by vm.repository.workoutLogs.collectAsStateWithLifecycle(emptyList())
+                val sleepHistory by vm.repository.sleepHistory.collectAsStateWithLifecycle(emptyList())
+                val weightHistory by vm.repository.weightHistory.collectAsStateWithLifecycle(emptyList())
                 val healthStatuses by vm.repository.healthSessionStatuses.collectAsStateWithLifecycle()
                 val actionBanner by vm.actionBanner.collectAsStateWithLifecycle()
                 val watchFaceUploadState by vm.watchFaceUploadState.collectAsStateWithLifecycle()
@@ -185,6 +187,10 @@ class MainActivity : ComponentActivity() {
                                 latestSteps = latestSteps,
                                 stepHistory = stepHistory,
                                 heartRateHistory = hrHistory,
+                                spo2History = spo2History,
+                                bloodPressureHistory = bpHistory,
+                                sleepHistory = sleepHistory,
+                                weightHistory = weightHistory,
                                 stepGoal = stepGoal,
                                 targetWeightKg = targetWeightKg,
                                 currentWeightKg = currentWeightKg,
